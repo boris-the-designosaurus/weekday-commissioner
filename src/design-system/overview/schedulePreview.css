@@ -1,0 +1,52 @@
+.schedule-preview { min-height:100vh; background:white; color:#171514; font-family:var(--league-font, var(--wc-typography-body-family-sans)); position:relative; isolation:isolate; }
+.schedule-preview::before { content:""; position:absolute; z-index:-1; top:54px; right:0; width:min(75%,1100px); height:411px; background:linear-gradient(to top,white,transparent 80%),linear-gradient(to right,white,transparent 65%),url('/schedule-preview/coast.png') center/cover; opacity:.46; }
+.schedule-preview main { width:min(1121px,92%); margin:auto; padding:clamp(64px,9vw,127px) 0 100px; }
+.schedule-preview h1 { display:flex; flex-direction:column; align-items:flex-start; gap:12px; margin:0 0 40px; font-size:32px; line-height:1.2; font-weight:800; }
+.schedule-preview h1 img { width:47px; height:51px; margin:-3px; }
+.sp-cards { display:flex; flex-wrap:wrap; gap:52px; margin-bottom:28px; }
+.sp-cards article { width:min(351px,100%); overflow:hidden; border:1px solid #e5e7eb; background:white; border-radius:8px; text-align:center; box-shadow:0 1px 3px #0001; }
+.sp-cards h2 { margin:0; padding:32px 20px 24px; font-size:22px; line-height:1.2; }
+.schedule-preview em { color:#e54536; font-style:normal; }
+.sp-versus,.sp-social { width:100%; height:102px; }
+.sp-social { display:block; object-fit:cover; }
+.sp-versus { position:relative; display:flex; align-items:center; justify-content:space-around; background:#343e49; color:white; font-size:14px; }
+.sp-versus div { width:48%; }
+.sp-versus img { display:block; width:76px; height:56px; object-fit:contain; margin:0 auto 3px; }
+.sp-versus b { position:absolute; background:white; color:#343e49; border-radius:50%; padding:4px; font-size:11px; }
+.sp-cards p { margin:0; padding:16px 12px 32px; line-height:1.4; font-size:15px; }
+.sp-sticky-marker { height:1px; margin-bottom:-1px; }
+.sp-schedule-controls { position:sticky; z-index:4; background:white; }
+.sp-schedule-controls[data-pinned="true"]::before {
+  content:""; position:absolute; inset:-40px 0 100%; background:white;
+}
+.sp-label-scroll { scrollbar-width:none; }
+.sp-scroll { overflow-x:auto; isolation:isolate; }
+.sp-schedule { min-width:790px; --matchup-width:30.06%; --date-width:147px; --time-width:114px; --location-width:102px; }
+.sp-column-labels { display:flex; border-radius:6px; color:white; background:#343e49; font-size:14px; font-weight:600; }
+.sp-team-labels { position:sticky; left:0; z-index:1; border-radius:6px 0 0 6px; background:inherit; width:var(--matchup-width); display:grid; grid-template-columns:1fr 1fr; align-items:center; }
+.sp-team-labels .wc-column-sort { padding-left:32px; }
+.sp-team-labels .wc-column-sort:first-child { padding-left:40px; }
+.sp-detail-labels { flex:1; display:grid; grid-template-columns:var(--date-width) var(--time-width) var(--location-width) 1fr; align-items:center; }
+.sp-detail-labels > * { padding-left:8px; }
+.sp-detail-labels > :first-child, .sp-game-week .wc-table-scroll td:first-child { padding-left: 43px; }
+.sp-scroll button { color:inherit; background:transparent; border:0; cursor:pointer; font:inherit; text-align:left; }
+.sp-week button { width:100%; display:flex; gap:6px; align-items:center; padding:16px 0 8px; font-weight:600; }
+.sp-week small { margin-left:auto; color:#586272; font-size:14px; font-weight:400; }
+.sp-week [aria-expanded=false] img { transform:rotate(-90deg); }
+.sp-game-week { display:grid; grid-template: "games" auto / 1fr; overflow:visible; container-type:normal; background:white; border-color:var(--wc-color-border-subtle); box-shadow:none; }
+.sp-game-week > .wc-matchups, .sp-game-week > .wc-table-scroll { grid-area:games; }
+.sp-game-week > .wc-matchups { position:sticky; left:0; justify-self:start; width:calc(var(--matchup-width) + 1px); display:block; border-color:var(--wc-color-border-subtle); box-shadow:1px 0 1px #0000001c; }
+.sp-game-week .wc-matchups td:nth-child(2) { padding-left:32px; padding-right:40px; }
+.sp-game-week > .wc-table-scroll { margin-left:var(--matchup-width); overflow:visible; }
+.sp-game-week .wc-table-scroll table { min-width:0; }
+.sp-game-week .wc-table-scroll col:first-child { width:var(--date-width); }
+.sp-game-week .wc-table-scroll col:nth-child(2) { width:var(--time-width); }
+.sp-game-week .wc-table-scroll col:nth-child(3) { width:var(--location-width); }
+.sp-game-week thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+@media(max-width:720px) {
+  .sp-cards { gap:16px; }
+}
+
+.sp-column-labels .wc-column-sort { align-self: stretch; transition: background-color 140ms ease-out; }
+.sp-column-labels .wc-column-sort:is(:hover, :focus-visible) { color: #343e49; }
+.sp-column-labels .wc-column-sort span { margin-left: 4px; }

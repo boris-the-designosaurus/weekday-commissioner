@@ -1,0 +1,694 @@
+.device:has(.sr) {
+  border-radius: 32px;
+  box-shadow: 0 4px 10px #0001;
+}
+.sr {
+  font:
+    400 14px/1.4 LeagueInter,
+    sans-serif;
+  color: #19191e;
+}
+.sr section {
+  padding-bottom: 48px;
+}
+.sr form {
+  width: min(404px, 100%);
+  margin: 24px auto 0;
+  text-align: left;
+  color: #19191e;
+}
+.sr fieldset {
+  display: grid;
+  gap: 24px;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.sr button {
+  cursor: pointer;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  color: inherit;
+}
+.sr button:hover {
+  background: #f7f9fb;
+  border-color: #adb6c4;
+}
+.sr button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.sr .sr-choice {
+  display: flex;
+  text-align: left;
+  align-items: center;
+  gap: 24px;
+  padding: 28px 32px;
+  min-height: 111px;
+  margin: 0 4px;
+  border-color: #f3f4f6;
+  box-shadow: 0 1px 1px #0001;
+  font-size: 16px;
+  color: #858d9b;
+}
+.sr .sr-choice:is(:hover, :focus-visible) {
+  border-color: #181ece;
+  background: rgb(24 30 206 / 5%);
+  color: #878d98;
+}
+.sr-choice strong {
+  display: block;
+  color: #19191e;
+  font-weight: 600;
+  font-size: 18px;
+}
+.sr-icon {
+  display: grid;
+  position: relative;
+  flex: none;
+  width: 36px;
+  place-items: center;
+}
+.sr-choice:is(:hover, :focus-visible) .sr-icon {
+  filter: url('/registration/spring/choice-hover.svg#indigo');
+}
+.sr-icon.free {
+  width: 43px;
+}
+.sr-icon.team img + img {
+  width: 18px;
+  position: absolute;
+  bottom: -3px;
+  right: -5px;
+  background: white;
+  border-radius: 50%;
+}
+.sr-icon img {
+  max-width: 100%;
+}
+.sr-icon.hands {
+  width: 43.385px;
+  height: 33.117px;
+  align-self: flex-start;
+  margin-top: 4px;
+}
+.sr-icon.hands img:first-child {
+  position: absolute;
+  max-width: none;
+  right: 0;
+  bottom: 0;
+}
+.sr-icon.hands img + img {
+  position: absolute;
+  left: 5.78px;
+  top: -13px;
+}
+.sr-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sr-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border-radius: 32px;
+  padding: 0 20px 0 9px;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 16px;
+}
+.sr-actions button svg {
+  color: #858d9b;
+}
+.sr .sr-actions button:is([type='submit'], .sr-continue) {
+  background: black;
+  color: white;
+  padding: 0 14px 0 34px;
+  gap: 14px;
+}
+.sr .sr-actions button:is([type='submit'], .sr-continue):enabled:is(:hover, :focus-visible) {
+  background: #181ece;
+  border-color: #181ece;
+}
+.sr-actions button:is([type='submit'], .sr-continue) svg {
+  color: white;
+}
+.sr .registration-start-photo img {
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  height: 1152px;
+  width: 864px;
+  object-fit: cover;
+}
+.sr-questions .registration-start-photo img {
+  height: 100%;
+  width: 100%;
+}
+.sr-profile .registration-start-photo img {
+  width: 600px;
+  height: 1066px;
+}
+.sr-questions form,
+.sr-pay form {
+  margin-top: 36px;
+}
+.sr label {
+  display: block;
+  min-width: 0;
+}
+.sr :where(select, input:not([type='checkbox']), textarea, .sr-wide, .sr-pay-option, .sr-segments, .sr-user) {
+  display: block;
+  color: #19191e;
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid #e5e7eb;
+  background: white;
+  border-radius: 6px;
+  padding: 8px;
+  margin-top: 6px;
+}
+.sr :is(input, select, textarea):hover {
+  border-color: #a0abbd;
+}
+.sr textarea {
+  min-height: 120px;
+  border-radius: var(--wc-numbers-corner-m);
+}
+.sr .sr-segments {
+  --segment-gap: 4px;
+  --segment-color: #181ece;
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 0;
+  gap: var(--segment-gap);
+}
+.sr .sr-segments,
+.sr .sr-wide {
+  background: #f8f9fb;
+}
+.sr-segments > span {
+  position: absolute;
+  grid-column: 1 / 2;
+  inset: 0;
+  pointer-events: none;
+  background: white;
+  border: 1px solid var(--segment-color);
+  border-radius: inherit;
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sr-segments > span {
+    transition: none;
+  }
+}
+.sr .sr-segments button {
+  position: relative;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.sr-segments button:is([aria-pressed='true'], :hover, :focus-visible) {
+  color: var(--segment-color);
+}
+.sr .sr-pay-option:is([aria-pressed='true'], :hover, :focus-visible) {
+  color: #181ece;
+  border-color: currentColor;
+  background: white;
+}
+.sr-friend,
+.sr-size {
+  font-weight: 500;
+  line-height: 24px;
+}
+.sr-friend .sr-segments,
+.sr-size .sr-segments {
+  margin-top: 4px;
+}
+.sr-friend .sr-segments > span,
+.sr-size .sr-segments > span {
+  outline: 1px solid var(--segment-color);
+  border: 0;
+}
+.sr-friend .sr-segments > span {
+  outline-color: #181ece80;
+}
+.sr-size .sr-segments {
+  --segment-color: #423efe;
+  background: #f9fafb;
+}
+.sr .sr-check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-weight: 500;
+  line-height: 24px;
+  cursor: pointer;
+}
+.sr-check input {
+  appearance: none;
+  margin: 0;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  cursor: inherit;
+  background: url('/registration/spring/checkbox-unchecked.svg') center no-repeat;
+}
+.sr-check input:checked {
+  background-image: url('./checkbox-checked.svg');
+}
+.sr-check input:focus-visible {
+  outline: 2px solid #181ece;
+  border-radius: 6px;
+}
+@media (forced-colors: active) {
+  .sr-check input[type='checkbox'] {
+    appearance: auto;
+    background: none;
+  }
+}
+.sr-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.sr-user {
+  line-height: 32px;
+  overflow-wrap: anywhere;
+}
+.sr-user button {
+  float: right;
+}
+.sr .sr-link {
+  color: #1268c8;
+  text-decoration: underline;
+  border: none;
+  padding: 0;
+}
+.sr dialog {
+  border: none;
+  padding: 32px;
+  border-radius: 24px;
+  max-width: min(450px, 95vw);
+}
+.sr dialog button {
+  margin-top: 24px;
+  padding: 10px 24px;
+}
+.sr small {
+  font-size: 14px;
+  color: #616873;
+}
+.sr [role='alert'] {
+  color: #af210e;
+}
+.sr-intro,
+.sr-reasons {
+  text-align: center;
+  font-size: 16px;
+}
+.sr-reasons ul {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  margin: 12px auto 0;
+  text-align: left;
+  width: fit-content;
+  padding: 0;
+}
+.sr-reasons li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sr-reasons li::before {
+  content: '';
+  flex: 0 0 24px;
+  height: 24px;
+  background: url('/registration/spring/check.svg') center no-repeat;
+}
+.sr-match form {
+  margin-top: 12px;
+}
+.sr-match .sr-choice {
+  margin: 0;
+}
+.sr-team,
+.sr-shirts {
+  background: #494949;
+  text-align: center;
+  color: white;
+  padding: 48px 32px;
+  font-size: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sr-team {
+    transition: background-color 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+.sr-team > img {
+  width: 74px;
+  height: 64px;
+  object-fit: contain;
+}
+.sr aside h2 {
+  font-size: 36px;
+  text-align: center;
+  margin: 6px 0 28px;
+}
+.sr-team blockquote {
+  position: relative;
+  isolation: isolate;
+  padding: 32px 11.49% 29px 9.93%;
+  min-height: 162px;
+  color: var(--quote-ink);
+  text-align: left;
+  margin: 0;
+  font:
+    400 18px/1.4 LeagueInter,
+    sans-serif;
+}
+.sr-team blockquote::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -2px -4px -34px;
+  background-color: var(--quote-surface);
+  mask: url('/registration/spring/quote.svg') center / 100% 100% no-repeat;
+  transform: scaleX(-1);
+}
+.sr-team strong {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 14px 0 32px 48px;
+  font-weight: 600;
+}
+.sr-team strong img {
+  width: 40px;
+  border-radius: 50%;
+}
+.sr-team dl {
+  margin: 0 32px;
+}
+.sr-team dl div,
+.sr-summary div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  border-bottom: 1px solid #fff2;
+}
+.sr-shirts {
+  display: grid;
+  gap: 32px;
+  align-content: center;
+}
+.sr-jersey {
+  color: var(--shirt-ink);
+  width: min(100%, 378px);
+  aspect-ratio: 378/312;
+  mask: url('/registration/spring/shirt.svg') center/contain no-repeat;
+  margin: 0 auto 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  container-type: inline-size;
+}
+.sr-jersey img {
+  width: 20%;
+  margin-top: 22%;
+}
+.sr-jersey b {
+  margin-top: 12%;
+  height: 14%;
+  font-size: 6cqw;
+  text-transform: uppercase;
+  max-width: 55%;
+  overflow-wrap: anywhere;
+}
+.sr-jersey strong {
+  font-size: 36cqw;
+  line-height: 0.75;
+  text-box: trim-start cap alphabetic;
+}
+.sr-summary {
+  padding: 86px clamp(20px, 5vw, 65px);
+  border-left: 1px solid #e5e7eb;
+}
+.sr-summary h3 {
+  font-size: 20px;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 12px;
+  margin: 0;
+}
+.sr-summary div {
+  border-color: #e5e7eb;
+}
+.sr-summary small {
+  width: 100%;
+  margin-top: 6px;
+}
+.sr .sr-pay-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-weight: 500;
+  margin: 0;
+}
+.sr-pay-option img {
+  height: 20px;
+}
+.sr-or {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: -10px 0;
+}
+.sr-or::before,
+.sr-or::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid #e5e7eb;
+}
+.sr-pay fieldset small {
+  text-align: center;
+}
+@media (max-width: 740px) {
+  .device:has(.sr) {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .sr .sr-choice {
+    padding: 18px;
+    gap: 16px;
+    margin: 0;
+  }
+  .sr aside {
+    padding: 24px 20px;
+  }
+  .sr-pay {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .sr-pay aside h2 {
+    display: none;
+  }
+  .sr-shirts {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .sr .sr-actions button {
+    padding-inline: 12px;
+  }
+}
+.sr label:has(> select) {
+  line-height: 24px;
+  font-weight: 500;
+}
+.sr select {
+  display: flex;
+  align-items: center;
+  appearance: none;
+  margin-top: 4px;
+  padding-right: 40px;
+  background: white url('/registration/select-chevron.svg') right 8px center / 24px 24px no-repeat;
+  cursor: pointer;
+}
+.sr select:required:invalid {
+  color: #878d98;
+}
+.sr option {
+  color: #19191e;
+}
+.registration-start :is(input:not([type='checkbox']):focus, textarea:focus, select:focus-visible, select:open) {
+  --field-accent: #181ece;
+  border-color: var(--field-accent);
+  background-color: var(--wc-color-bg-input);
+  box-shadow:
+    inset 0 0 0 1px var(--field-accent),
+    0 0 0 4px #ededfb;
+  outline: 2px solid transparent;
+}
+.registration-start label:has(> :is(input:not([type='checkbox']):focus, textarea:focus, select:focus-visible, select:open)) {
+  color: #616873;
+}
+
+.reset-button.sr-reset {
+  z-index: 5;
+}
+@media (max-width: 740px) {
+  .reset-button.sr-reset {
+    position: static;
+    margin: 16px 16px 16px auto;
+    justify-self: end;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sr-questions .sr-friend + label,
+  .sr-shirt .sr-check + label,
+  .sr-pay .sr-pay-option + label,
+  .sr-profile fieldset > label:has(input[aria-label='Full name']),
+  .sr-profile fieldset > label:has(input[type='email']) {
+    animation: sr-reveal 280ms ease-out;
+  }
+}
+@keyframes sr-reveal {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-4px);
+  }
+}
+
+/* Reserve the original marker strip while allowing room above it for the kick. */
+.sr-progress {
+  position: relative;
+  width: 141px;
+  height: 18px;
+  margin-inline: auto;
+}
+.sr-progress svg {
+  position: absolute;
+  top: -11px;
+  left: -2px;
+  width: 145px;
+  height: 30px;
+}
+
+.sr-request .registration-start-photo img,
+.sr-backup .registration-start-photo img {
+  width: 100%;
+  height: 100%;
+}
+.registration-start .sr-picker-intro {
+  display: block;
+  min-height: 0;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 400;
+  color: #4b5159;
+}
+.sr-team-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.sr .sr-team-grid button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 9px;
+  position: relative;
+  padding: 12px 9px;
+  min-height: 87px;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px #00000008;
+}
+.sr .sr-team-grid button:is(:hover, :focus-visible, [aria-pressed='true']) {
+  background: #f3f4ff;
+  border-color: #181ece;
+  color: #19191e;
+}
+.sr-team-grid img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+.sr-team-grid strong {
+  display: block;
+  line-height: 1.2;
+  font-size: 14px;
+}
+.sr-team-grid small {
+  display: block;
+  margin: 3px 0;
+  color: #616873;
+  font-size: 12px;
+}
+.sr-team-grid span span {
+  color: #6e501d;
+  font-size: 12px;
+  font-weight: 500;
+}
+.sr-team-grid span .instant {
+  color: #00784c;
+}
+.sr-team-grid svg {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  color: #181ece;
+}
+.sr .sr-switch-team {
+  background: none;
+  border: none;
+  color: #181ece;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sr-deferred {
+  padding: 18px 20px;
+  border-radius: 12px;
+  line-height: 1.55;
+  background: #f4f5ff;
+}
+.sr-deferred strong {
+  display: block;
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+.sr-placement div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 12px 0;
+}
+.sr-placement b {
+  text-align: right;
+}
+.sr-demo summary {
+  cursor: pointer;
+  color: #616873;
+}
+@media (max-width: 400px) {
+  .sr .sr-team-grid button {
+    flex-direction: column;
+    text-align: center;
+    justify-content: center;
+  }
+}

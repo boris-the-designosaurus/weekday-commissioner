@@ -1,0 +1,168 @@
+.tb-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.tb-actions button, .tb-actions .season-published-badge { border-radius: 100px; padding: 7px 16px; font: inherit; font-size: 13px; line-height: 16px; }
+.tb-actions button { border: 1px solid var(--wc-color-border-subtle); background: white; color: #19191e; cursor: pointer; }
+.tb-actions .tb-primary { background: #39332f; color: white; border-color: transparent; }
+.tb-actions button:disabled { opacity: .55; cursor: default; }
+@media (min-width: 601px) {
+  .wc-workspace-shell:has(.tb-review-actions:not([hidden])) { --wc-chat-width: clamp(300px, 32%, 340px); }
+}
+.tb-review-actions {
+  container-type: inline-size;
+  flex-wrap: nowrap;
+  position: relative;
+  align-items: flex-start;
+  justify-content: flex-end;
+  flex: none;
+  min-height: 98px;
+  margin: 0 17px -29px;
+  padding: 19px 15px 36px;
+  border: 1px solid white;
+  border-radius: 16px 16px 0 0;
+  background: #fdfcfc;
+  box-shadow: 0 -2px 2px #00000009, 0 2px 3px #00000017;
+  transition: opacity var(--wc-chat-duration) var(--wc-chat-easing),
+    transform var(--wc-chat-duration) var(--wc-chat-easing),
+    display var(--wc-chat-duration) allow-discrete;
+}
+.tb-review-actions[hidden] {
+  display: none;
+  opacity: 0;
+  transform: translateY(48px);
+}
+.tb-review-actions button { min-height: 36px; padding-inline: clamp(4px, calc(25cqw - 54px), 16px); font-weight: var(--wc-typography-body-weight-medium); white-space: nowrap; }
+.tb-review-actions + .wc-chat-composer { position: relative; }
+.tb-review-actions:not([hidden]) + .wc-chat-composer { margin-top: 0; background: white; }
+.tb-review-actions:not([hidden]) + .wc-chat-composer input::placeholder { color: #8991a2; opacity: 1; }
+@starting-style {
+  .tb-review-actions:not([hidden]) { opacity: 0; transform: translateY(24px); }
+}
+.tb-checks { list-style: none; padding: 0; margin: -16px 0 0; }
+.tb-panel { color: var(--wc-color-text-bold); }
+.tb-toolbar button, .tb-toolbar .wc-player-filter { height: 36px; }
+.tb-toolbar button { width: 36px; }
+.tb-heading h1 img { width: 38px; height: 39px; object-fit: contain; }
+.tb-views { display: flex; margin-left: auto; border-radius: 6px; background: #f9fafb; box-shadow: inset 0 0 0 1px #e5e7eb; }
+.tb-toolbar .tb-views button { border: 1px solid transparent; color: #878d98; background: transparent; border-radius: 6px; }
+.tb-toolbar .tb-views button[aria-pressed=true] { background: white; border-color: #e5e7eb; color: #333e4b; }
+.tb-views span { display: block; width: 24px; height: 24px; background: currentColor; }
+.tb-view-list { mask: url('/overview/roster-list.svg') center / contain; }
+.tb-view-board { mask: url('/overview/roster-board.svg') center / contain; }
+.wc-power-workspace:has(.tb-board) { overflow: hidden auto; }
+.wc-power-workspace:has(.tb-board) > .wc-overview-content { display: flex; flex-direction: column; height: calc(100% + var(--teams-travel, 0px)); padding-bottom: var(--teams-reserve, 0px); }
+.tb-panel:has(.tb-board) { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.tb-toolbar, .tb-heading { flex: none; }
+.tb-board { display: flex; flex: 1; min-height: 0; gap: var(--wc-numbers-space-m-l); overflow: auto hidden; padding: 0 1px 14px 0; scrollbar-color: #bbc7d4 #f4f7fa; }
+.tb-column { --roster-fill: #f4f7fa; display: flex; flex-direction: column; overflow: hidden; flex: 0 0 280px; background: var(--roster-fill); border-radius: 6px; }
+.tb-roster-scroll { min-height: 0; padding-bottom: 8px; overflow-y: auto; overscroll-behavior-y: contain; }
+.tb-column h2, .tb-select-all {
+  box-sizing: border-box;
+  height: 48px;
+  flex: none;
+  border: 1px solid var(--wc-color-border-subtle);
+  border-radius: 6px 6px 0 0;
+}
+.tb-column h2 { margin: 0; display: flex; gap: 8px; align-items: center; padding: 8px 12px; background: white; font-size: 16px; font-weight: 600; }
+.tb-team-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tb-column h2 img { flex: none; width: 26px; height: 26px; object-fit: contain; }
+.tb-column h2 small { flex: none; font-size: 14px; color: var(--wc-color-text-subtle); font-weight: 400; white-space: nowrap; }
+.tb-column.tb-empty-lane { flex-basis: 56px; position: sticky; inset-inline-start: 0; z-index: 1; background: white; border-radius: 0; }
+/* The square white backing masks scrolling cards around the rounded grey lane. */
+.tb-empty-lane::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 6px; background: var(--roster-fill); pointer-events: none; }
+.tb-select-all {
+  display: grid;
+  place-items: center;
+  background: var(--wc-color-bg-surface);
+  cursor: pointer;
+}
+.tb-select-all input {
+  appearance: none;
+  box-sizing: border-box;
+  display: grid;
+  place-content: center;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  border: 2px solid var(--wc-color-primitive-light-gray-500);
+  border-radius: 1px;
+  background: white;
+  cursor: inherit;
+}
+.tb-select-all input:is(:checked, :indeterminate) {
+  background: var(--wc-color-primitive-custom-slate-700);
+  border-color: var(--wc-color-primitive-custom-slate-700);
+}
+.tb-select-all input:checked::after {
+  content: "";
+  width: 4px;
+  height: 7px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+.tb-select-all input:indeterminate::after { content: ""; width: 8px; height: 2px; background: white; }
+.tb-select-all input:focus-visible { outline: 2px solid var(--wc-color-primitive-custom-slate-700); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .tb-select-all input { appearance: auto; }
+  .tb-select-all input::after { display: none; }
+}
+.tb-column.tb-empty-lane h2 { writing-mode: vertical-rl; align-self: center; width: 40px; height: 132px; margin: 10px 0 0; padding: 12px; justify-content: center; font-size: 14px; line-height: 16px; border: 0; border-radius: 6px; box-shadow: var(--wc-shadow-framed-minimal); }
+.tb-card { display: grid; gap: 4px; text-align: left; width: calc(100% - 16px); margin: 8px 8px 0; border: 0; border-radius: 7px; background: white; padding: var(--wc-numbers-space-m-l) var(--wc-numbers-space-m); box-shadow: var(--wc-shadow-framed-minimal); font: inherit; font-size: 14px; line-height: 20px; color: var(--wc-color-text-bold); cursor: grab; }
+.tb-card:hover, .tb-card:focus-visible { outline: 1px solid #819bb9; outline-offset: -1px; }
+.tb-card.proposed { outline: 1px solid #73d6a1; outline-offset: -1px; box-shadow: 0 1px 4px #52854042; }
+.tb-card[aria-pressed=true] { background: #eff5fc; outline: 2px solid #38649a; outline-offset: -2px; }
+.tb-person { display: flex; align-items: center; gap: 12px; font-weight: 500; }
+.tb-person img, .tb-initials { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+.tb-initials { display: grid; place-items: center; background: #e2ebf4; color: #28476e; font-size: 11px; }
+.tb-card em { font-style: normal; color: #868994; }
+.tb-issue { display: flex; gap: 5px; align-items: center; }
+.tb-issue svg { color: #d58500; }
+.tb-list { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tb-list :is(th, td) { text-align: left; border-bottom: 1px solid var(--wc-color-border-subtle); padding: 10px; }
+.tb-list button { background: none; border: 0; font: inherit; cursor: pointer; }
+.tb-dialog form, .tb-dialog label { display: grid; gap: 10px; }
+.tb-dialog :is(input,select) { min-height: 40px; }
+.tb-dialog { max-height: 80dvh; overflow: auto; }
+
+.tb-assignment-confirmation { color: #171412; font-size: 16px; line-height: 24px; }
+.tb-assignment-confirmation strong { display: block; }
+.tb-assignment-confirmation p { margin: 4px 0 0; }
+.tb-assignment-confirmation p + p { margin-top: 24px; }
+
+.workspace-heading.tb-heading { position: static; }
+.tb-toolbar.wc-player-toolbar { position: sticky; top: var(--teams-pin-top, 0px); z-index: 3; flex-wrap: nowrap; padding-block: 8px; background: var(--wc-color-custom-bg-card); }
+.tb-toolbar > :not(.tb-search-space) { flex: none; }
+.tb-toolbar .tb-actions { flex-wrap: nowrap; }
+.tb-toolbar .tb-actions button { width: auto; white-space: nowrap; border-radius: var(--wc-numbers-corner-ms); }
+.tb-toolbar[data-pinned=true] :is(button, .tb-views) { border-radius: var(--wc-numbers-corner-ms); }
+.tb-toolbar[data-pinned=true] .tb-primary { padding-inline: 10px; }
+.tb-search-space { flex: 1; min-width: 0; }
+.tb-search-space input { width: 100%; min-width: 0; }
+.tb-compact-action { position: relative; }
+.tb-compact-action svg { display: none; }
+.tb-toolbar[data-pinned=true] .tb-compact-action { width: 36px; padding: 0; }
+.tb-toolbar[data-pinned=true] .tb-compact-action svg { display: block; }
+.tb-toolbar[data-pinned=true] .tb-compact-action span { position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); background: #19191e; color: white; border-radius: 4px; padding: 4px 8px; visibility: hidden; pointer-events: none; }
+.tb-toolbar[data-pinned=true] .tb-compact-action:is(:hover,:focus-visible) span { visibility: visible; }
+@container (max-width: 620px) {
+  .tb-toolbar[data-pinned=true] { overflow-x: auto; }
+  .tb-toolbar .wc-player-filter > span { display: none; }
+  .tb-search-space:has(input) { min-width: 100px; }
+  .tb-toolbar .tb-actions button { padding-inline: 8px; }
+}
+
+.tb-toolbar::before { content: ""; position: absolute; pointer-events: none; z-index: -1; inset: -36px 0 calc(-1 * var(--teams-line-offset, 0px)); background: var(--wc-color-custom-bg-card); border-image: linear-gradient(var(--wc-color-custom-bg-card),var(--wc-color-custom-bg-card)) fill 0 // 0 100vw; filter: drop-shadow(0 1px 0 var(--wc-color-border-subtle)); opacity: 0; transition: opacity 180ms ease; }
+.tb-panel:has(.tb-board) > .tb-toolbar[data-pinned=true] { margin-bottom: calc(var(--teams-line-offset, 0px) + 1px + 12px); }
+.tb-toolbar[data-pinned=true]::before { opacity: 1; }
+.tb-roster-slot { position: relative; width: 0; transition: width 220ms ease; }
+.tb-toolbar[data-pinned=false] .tb-actions { column-gap: 0; }
+.tb-toolbar[data-pinned=true] .tb-roster-slot { width: 80px; }
+.tb-roster-actions { position: absolute; display: flex; align-items: center; gap: 8px; right: 0; top: 50%; transform: translateY(calc(-50% - var(--teams-title-space) - 10px)); }
+.tb-toolbar[data-pinned=true] .tb-roster-actions { transform: translateY(-50%); animation: tb-actions-enter 220ms cubic-bezier(.2,.7,.2,1); }
+@keyframes tb-actions-enter { from { translate: 8px 0; } to { translate: 0 0; } }
+.tb-toolbar .tb-roster-actions button { border-radius: 16px; height: 32px; }
+.tb-toolbar .tb-roster-actions button[aria-label="Preview"] { width: 80px; }
+.tb-toolbar .tb-roster-actions .tb-primary { width: 132px; }
+.tb-toolbar .tb-actions .tb-compact-action { transition: border-radius 220ms ease; }
+.tb-toolbar .tb-actions > .tb-compact-action { width: 96px; }
+.tb-toolbar[data-pinned=true] .tb-actions .tb-compact-action { width: 36px; height: 36px; padding: 0; border-radius: var(--wc-numbers-corner-ms); }
+@media (prefers-reduced-motion: reduce) { .tb-toolbar::before,.tb-roster-actions,.tb-roster-slot,.tb-toolbar .tb-actions .tb-compact-action { transition: none; } .tb-toolbar[data-pinned=true] .tb-roster-actions { animation: none; } }

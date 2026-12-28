@@ -1,0 +1,100 @@
+@font-face { font-family: LeagueInter; src: url('/home/inter.woff2'); font-weight: 100 900; font-display: swap; }
+.league-home, .league-header, .league-footer {
+  /* One design step scales from 0px at 970 to 1px at 1440. */
+  --step: clamp(0px, (100vw - 970px) / 470, 1px);
+  --league-gutter: max(calc(48px + 104 * var(--step)), (100% - 1136px)/2);
+  --league-header-height: calc(80px + 23 * var(--step));
+  --red: var(--league-primary, #e34432);
+  --deep: var(--league-secondary, #cc1b26);
+}
+.league-header :is(h3,p) { margin: 0; }
+.league-header img { display: block; }
+.league-header a { color: inherit; text-decoration: none; }
+.league-header button { cursor: pointer; border: none; background: transparent; }
+.league-header :is(a,button):hover { filter: brightness(.92); text-decoration: underline; }
+.league-header, .league-header :is(nav,div) { display: flex; align-items: center; }
+.league-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  justify-content: space-between;
+  background: var(--red);
+  color: white;
+  padding: 0 var(--league-gutter);
+  height: var(--league-header-height);
+  box-shadow: 0 8px 16px #0002;
+  font: 500 15px/1.2 var(--league-font, LeagueInter, sans-serif);
+}
+.league-header nav { border-radius: 80px; background: var(--deep); padding: 3px; }
+.league-header nav :is(a,button) { padding: 12px calc(16px + 8 * var(--step)); border-radius: 80px; }
+.league-header nav a { position: relative; font-weight: 600; }
+.league-header nav a[aria-current] { color: #171412; }
+.league-header nav a[aria-current]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: white;
+}
+.league-header nav a span { position: relative; display: block; }
+.league-header > div { gap: calc(12px + 11 * var(--step)); }
+.league-header > div :is(a,button) { padding: 12px 24px; border: 3px solid var(--deep); border-radius: 80px; font-weight: 700; font-size: 16px; }
+.league-header > div a:last-child { background: #424242; border-color: black; font-size: 15px; font-weight: 600; }
+.league-header dialog { border: none; border-radius: 20px; padding: 32px; width: min(420px,92vw); }
+.league-header dialog::backdrop { background: #17141280; }
+.league-header dialog button { float: right; font-size: 24px; }
+.league-header dialog p { display: flex; gap: 14px; align-items: center; margin: 14px 0; }
+.league-header dialog img { width: 32px; }
+.league-header dialog a { color: var(--deep); }
+@media (max-width: 1100px) {
+  .league-home, .league-header { --league-gutter: 48px; }
+}
+@media (max-width: 850px) {
+  .league-home, .league-header { --league-gutter: 20px; }
+  .league-header nav :is(a,button), .league-header > div :is(a,button) { padding-inline: 12px; }
+}
+@media (max-width: 680px) {
+  .league-header { flex-wrap: wrap; height: auto; padding-block: 12px; gap: 10px; font-size: clamp(12px,3.5vw,15px); }
+  .league-header nav :is(a,button) { padding: 10px min(2.5vw, 12px); }
+  .league-header > div :is(a,button), .league-header > div a:last-child { font-size: 14px; padding: 8px 16px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .league-header { view-transition-name: league-header; }
+  /* Keep the labels above the sliding selection, independent of its width. */
+  .league-header nav a[aria-current]::before { view-transition-name: league-pill; }
+  .league-home-label { view-transition-name: league-home-label; }
+  .league-schedule-label { view-transition-name: league-schedule-label; }
+  ::view-transition-group(league-pill) {
+    z-index: 1;
+    animation-duration: 460ms;
+    animation-timing-function: cubic-bezier(.22, 1, .36, 1);
+  }
+  ::view-transition-old(league-pill) { display: none; }
+  ::view-transition-new(league-pill) {
+    animation: none;
+    height: 100%;
+    border-radius: 999px;
+    background: white;
+  }
+  ::view-transition-group(league-home-label),
+  ::view-transition-group(league-schedule-label) {
+    z-index: 2;
+    animation: none;
+  }
+  ::view-transition-old(league-home-label),
+  ::view-transition-old(league-schedule-label) { animation: league-exit 70ms steps(1, end) both; }
+  ::view-transition-new(league-home-label),
+  ::view-transition-new(league-schedule-label) { animation: league-exit 70ms steps(1, start) reverse both; }
+  ::view-transition-old(league-header) { display: none; }
+  ::view-transition-group(league-header),
+  ::view-transition-new(league-header) { animation: none; }
+  :root:has(.league-header)::view-transition-old(root) {
+    animation: league-exit 240ms ease-out both;
+  }
+  :root:has(.league-header)::view-transition-new(root) {
+    animation: league-enter 480ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+}
+@keyframes league-exit { to { opacity: 0; } }
+@keyframes league-enter { from { opacity: 0; transform: translateY(16px); } }

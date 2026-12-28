@@ -1,0 +1,179 @@
+.coach-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 84px 36px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.coach-preview > span {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 12px;
+}
+.coach-preview > img,
+.coach-badge {
+  width: 180px;
+  height: 180px;
+  object-fit: contain;
+  margin: 44px auto 24px;
+}
+.coach-badge {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: white;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 6px white,
+    inset 0 0 0 10px currentColor;
+  gap: 6px;
+}
+.coach-badge b {
+  font:
+    900 32px/1 LeagueInter,
+    sans-serif;
+  letter-spacing: -1px;
+}
+.sr .coach-preview h2 {
+  margin: 0 0 14px;
+  max-width: 100%;
+}
+.coach-preview small {
+  border: 1px solid #ffffff70;
+  border-radius: 30px;
+  padding: 6px 14px;
+}
+.coach-preview blockquote {
+  background: var(--quote-surface);
+  color: var(--quote-ink);
+  border-radius: 24px;
+  padding: 28px;
+  margin: 40px 0 24px;
+  text-align: left;
+  font-size: 18px;
+  max-width: 100%;
+  white-space: pre-wrap;
+}
+.coach-colors,
+.coach-tools,
+.sr .coach-tool,
+.coach-upload,
+.coach-mail {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+}
+.coach-colors {
+  justify-content: flex-start;
+  margin-top: 12px;
+}
+.sr .coach-colors button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid white;
+}
+.coach-colors button:is([aria-pressed='true'], :hover) {
+  outline: 2px solid #181ece;
+}
+.coach-upload,
+.coach-mail {
+  border-radius: 30px;
+  padding: 12px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.coach-upload {
+  border: 1px solid #ddd;
+  flex: 1;
+  margin-top: 6px;
+}
+.coach-upload:focus-within {
+  outline: 2px solid #181ece;
+}
+.sr .coach-upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+}
+.sr .coach-tools button {
+  width: 50%;
+}
+.sr .coach-tool {
+  color: #181ece;
+  font-weight: 600;
+}
+.coach-mail {
+  background: black;
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+}
+.coach-mail:hover {
+  background: #181ece;
+}
+.coach-policy {
+  display: flex;
+  gap: 12px;
+  cursor: pointer;
+  border: 1px solid #e5e7eb;
+  padding: 16px;
+  border-radius: 10px;
+  color: #616873;
+}
+.coach-policy:has(:checked),
+.coach-policy:hover {
+  border-color: #181ece;
+  background: #f6f7ff;
+}
+.sr .coach-policy input[type='radio'] {
+  width: 18px;
+  min-height: 0;
+  height: 18px;
+  flex: none;
+  accent-color: #181ece;
+  margin: 2px 0;
+}
+.coach-policy strong {
+  display: block;
+  font-size: 16px;
+  color: #19191e;
+  margin-bottom: 4px;
+}
+.coach-copy,
+.sr-invite .sr-deferred {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.coach-copy {
+  line-height: 1.55;
+}
+.sr .sr-placement b {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 740px) {
+  .coach-preview {
+    padding: 36px 20px;
+  }
+  .coach-badge,
+  .coach-preview > img {
+    margin: 24px auto;
+  }
+  .coach-colors {
+    gap: 6px;
+  }
+}
+.sr .coach-preview small {
+  color: inherit;
+}
+.sr-invite .sr-deferred,
+.sr-placement {
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Map the red artwork (#DE3025) to #181ECE using its green channel.
+       White stays white and the pale fills retain their shading. -->
+  <filter id="indigo" color-interpolation-filters="sRGB">
+    <feColorMatrix values="
+      0 1.115942 0 0 -0.115942
+      0 1.086957 0 0 -0.086957
+      0 0.236715 0 0  0.763285
+      0 0        0 1  0" />
+  </filter>
+</svg>
