@@ -1,9 +1,25 @@
+import { SpringRegistration } from './spring/SpringRegistration'
+import { readPages, sitePagesKey } from './sitePages'
+import { LeagueHeader } from './LeagueHeader'
+import { LeagueFooter } from './LeagueFooter'
+import { fonts, readSettings, useWebsiteSettings, websiteSettingsKey } from './websiteSettings'
+import { websitePublicationKey } from './design-system/overview/Website'
+import { resetSeasonSchedule } from './design-system/overview/seasonEdits'
+import { fridayGames, gamesInProgress, type FinalScore, type Game } from './design-system/overview/GameDay'
+import { SchedulePreview } from './design-system/overview/SchedulePreview'
+import { Dashboard } from './design-system/overview/Dashboard'
 import { FormEvent, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ChevronDown, ChevronRight, Check, RotateCcw, UserPlus, X } from 'lucide-react'
+import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
+import { Field, PrimaryButton, RegistrationActions } from './design-system/Controls'
+import { RegistrationProgress } from './design-system/RegistrationProgress'
+import { RegistrationAccountForm } from './design-system/RegistrationFrame'
+import { RegistrationConfirmation } from './design-system/RegistrationConfirmation'
 import './styles.css'
+import { Homepage } from './Homepage'
 
-type Step = 'season' | 'account' | 'profile' | 'role' | 'details' | 'status' | 'commissioner'
+type Step = 'season' | 'account' | 'profile' | 'role' | 'details' | 'status' | 'confirmation' | 'commissioner'
 type RegistrationStatus = 'new' | 'assigned' | 'declined'
 type EnrollmentStep = 'welcome' | 'shirt' | 'emergency' | 'waiver' | 'payment' | 'complete'
 type EnrollmentInvite = { id: string; firstName: string; lastName: string; email: string; team: string }
@@ -21,7 +37,14 @@ type DemoState = {
     birthdate: string
   }
   registration: {
-    role: 'free_agent'
+    role: 'free_agent' | 'existing_team' | 'coach'
+    coachTeamName?: string
+    teamExperience?: string
+    playerCount?: string
+    freeAgentPolicy?: string
+    coachMessage?: string
+    requestedTeam?: string
+    captainMessage?: string
     status: RegistrationStatus
     experience: string
     rosterCategory: string
@@ -52,21 +75,22 @@ const initialState: DemoState = {
 const flow: Step[] = ['season', 'account', 'profile', 'role', 'details', 'status']
 
 function App() {
-  const enrollmentId = new URLSearchParams(window.location.search).get('enrollment')
+  const params = new URLSearchParams(window.location.search)
+  const enrollmentId = params.get('enrollment')
+  const storageKey = STORAGE_KEY
   const [enrollmentStep, setEnrollmentStep] = useState<EnrollmentStep>('welcome')
   const [enrollment, setEnrollment] = useState<EnrollmentInvite | null>(null)
   const [enrollmentError, setEnrollmentError] = useState('')
   const [state, setState] = useState<DemoState>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY)
+    const saved = localStorage.getItem(storageKey)
     const restored = saved ? JSON.parse(saved) : initialState
     const requestedFlow = new URLSearchParams(window.location.search).get('flow')
-    if (requestedFlow === 'registration') return { ...restored, step: 'season' }
-    if (requestedFlow === 'commissioner-assignment') return { ...restored, step: 'commissioner' }
+    if (requestedFlow === 'power' || requestedFlow === 'overview' || requestedFlow === 'commissioner-assignment') return { ...restored, step: 'commissioner' }
     return restored
   })
   const [showConfirmation, setShowConfirmation] = useState(false)
 
-  useEffect(() => localStorage.setItem(STORAGE_KEY, JSON.stringify(state)), [state])
+  useEffect(() => localStorage.setItem(storageKey, JSON.stringify(state)), [state, storageKey])
   useEffect(() => {
     if (!enrollmentId) return
     fetch(`/api/enrollment?id=${encodeURIComponent(enrollmentId)}`)
@@ -82,15 +106,27 @@ function App() {
     setState((current) => ({ ...current, user: { ...current.user, ...patch } }))
   const patchRegistration = (patch: Partial<DemoState['registration']>) =>
     setState((current) => ({ ...current, registration: { ...current.registration, ...patch } }))
-  const go = (step: Step) => setState((current) => ({ ...current, step }))
+  const [forwardKick, setForwardKick] = useState(false)
+  const go = (step: Step) => {
+    setForwardKick(flow.includes(state.step) && flow.indexOf(step) === flow.indexOf(state.step) + 1)
+    setState(current => ({ ...current, step }))
+  }
   const back = () => {
     const index = flow.indexOf(state.step)
     if (index > 0) go(flow[index - 1])
   }
+  const [resetVersion, setResetVersion] = useState(0)
   const reset = () => {
-    localStorage.removeItem(STORAGE_KEY)
+    setResetVersion(version => version + 1)
+    resetSeasonSchedule()
+    localStorage.removeItem(websitePublicationKey)
+    localStorage.removeItem(sitePagesKey)
+    localStorage.removeItem(websiteSettingsKey)
+    localStorage.removeItem(storageKey)
+    fridayGames.forEach(game => localStorage.removeItem(scoreKey(game)))
     setShowConfirmation(false)
-    setState(initialState)
+    setForwardKick(false)
+    setState(params.get('flow') === 'power' ? { ...initialState, step: 'commissioner' } : initialState)
   }
   const submitRegistration = async () => {
     const response = await fetch('/api/registrations', {
@@ -100,8 +136,17 @@ function App() {
     })
     const result = await response.json()
     if (!response.ok) throw new Error(result.error || 'Unable to complete registration.')
-    setState((current) => ({ ...current, registered: true, registrationId: result.id, step: 'status' }))
+    setForwardKick(true)
+    setState((current) => ({ ...current, registered: true, registrationId: result.id, step: 'confirmation' }))
   }
+
+  const registrationScreens = <>
+        {state.step === 'season' && <SeasonScreen onRegister={() => go('account')} />}
+        {state.step === 'account' && <AccountScreen state={state} patchUser={patchUser} onContinue={() => go('profile')} onBack={back} />}
+        {state.step === 'profile' && <ProfileScreen state={state} patchUser={patchUser} onContinue={() => go('role')} onBack={back} />}
+        {state.step === 'role' && <RoleScreen onChoose={role => { patchRegistration({ role }); go('details') }} onBack={back} />}
+        {state.step === 'details' && <DetailsScreen state={state} patchRegistration={patchRegistration} onComplete={submitRegistration} onBack={back} />}
+  </>
 
   return (
     <div className="site-shell">
@@ -109,13 +154,12 @@ function App() {
         {enrollmentId && !enrollment && <main className="screen enrollment-loading"><p>{enrollmentError || 'Loading enrollment…'}</p></main>}
         {enrollment && <EnrollmentFlow invite={enrollment} step={enrollmentStep} setStep={setEnrollmentStep} />}
         {!enrollmentId && <>
-        {state.step === 'season' && <SeasonScreen onRegister={() => go('account')} />}
-        {state.step === 'account' && <AccountScreen state={state} patchUser={patchUser} onContinue={() => go('profile')} onBack={back} />}
-        {state.step === 'profile' && <ProfileScreen state={state} patchUser={patchUser} onContinue={() => go('role')} onBack={back} />}
-        {state.step === 'role' && <RoleScreen onContinue={() => go('details')} onBack={back} />}
-        {state.step === 'details' && <DetailsScreen state={state} patchRegistration={patchRegistration} onComplete={submitRegistration} onBack={back} />}
+        {flow.indexOf(state.step) > 0 &&
+          <div className="wc-registration-progress wc-registration-progress-header"><RegistrationProgress step={flow.indexOf(state.step) + 1} animate={forwardKick} /></div>}
+        {state.step === 'confirmation' ? <RegistrationConfirmation role={state.registration.role} team={state.registration.requestedTeam} />
+          : registrationScreens}
         {state.step === 'status' && <StatusScreen state={state} onBack={back} onCommissioner={() => go('commissioner')} />}
-        {state.step === 'commissioner' && <CommissionerScreen state={state} onBack={() => go('status')} />}
+        {state.step === 'commissioner' && <CommissionerScreen key={resetVersion} state={state} onBack={() => go('status')} />}
         {showConfirmation && <Confirmation onClose={() => setShowConfirmation(false)} />}
         </>}
       </div>
@@ -212,18 +256,6 @@ function BrandHeader({ compact = false }: { compact?: boolean }) {
   )
 }
 
-function SeasonTitle() {
-  return <div className="season-title"><h1>Fall Kickball 2026</h1><p>Cabrillo Field · Fridays</p></div>
-}
-
-function BackButton({ onClick }: { onClick: () => void }) {
-  return <button className="back-button" onClick={onClick}><ArrowLeft size={20} /> Back</button>
-}
-
-function PrimaryButton({ children, onClick, type = 'button' }: { children: React.ReactNode; onClick?: () => void; type?: 'button' | 'submit' }) {
-  return <button className="primary-button" type={type} onClick={onClick}><span>{children}</span><ChevronRight size={22} /></button>
-}
-
 function SeasonScreen({ onRegister }: { onRegister: () => void }) {
   return <main className="screen season-screen">
     <BrandHeader />
@@ -243,16 +275,11 @@ function SeasonScreen({ onRegister }: { onRegister: () => void }) {
 }
 
 function AccountScreen({ state, patchUser, onContinue, onBack }: ScreenProps) {
-  const submit = (event: FormEvent) => { event.preventDefault(); onContinue() }
   return <main className="screen registration-screen account-screen">
-    <BackButton onClick={onBack} /><BrandHeader /><SeasonTitle />
-    <form className="form-panel account-panel" onSubmit={submit}>
-      <h2>Create your account</h2>
-      <button className="google-button" type="button"><img src="/assets/google.svg" alt="" />Continue with Google</button>
-      <div className="divider"><span>or continue with email</span></div>
-      <Field label="Email address"><input required type="email" value={state.user.email} onChange={(e) => patchUser({ email: e.target.value })} placeholder="name@email.com" /></Field>
-      <PrimaryButton type="submit">Continue</PrimaryButton>
-    </form>
+    <BrandHeader />
+    <h1 className="registration-title">Create your account</h1>
+    <RegistrationAccountForm email={state.user.email} onEmailChange={email => patchUser({ email })} onContinue={onContinue} />
+    <RegistrationActions onBack={onBack} />
   </main>
 }
 
@@ -261,29 +288,79 @@ type ScreenProps = { state: DemoState; patchUser: (patch: Partial<DemoState['use
 function ProfileScreen({ state, patchUser, onContinue, onBack }: ScreenProps) {
   const submit = (event: FormEvent) => { event.preventDefault(); onContinue() }
   return <main className="screen registration-screen profile-screen">
-    <BackButton onClick={onBack} /><BrandHeader /><SeasonTitle />
+    <BrandHeader />
+    <h1 className="registration-title">Complete your profile</h1>
     <form className="form-panel profile-panel" onSubmit={submit}>
-      <h2>Complete your profile</h2>
-      <Field label="First name"><input required value={state.user.firstName} onChange={(e) => patchUser({ firstName: e.target.value })} /></Field>
-      <Field label="Last name"><input required value={state.user.lastName} onChange={(e) => patchUser({ lastName: e.target.value })} /></Field>
-      <PhoneField value={state.user.phone} onChange={(phone) => patchUser({ phone })} />
-      <Field label="Date of birth"><input className="profile-date-field" required inputMode="numeric" value={state.user.birthdate} onChange={(e) => patchUser({ birthdate: e.target.value })} placeholder="MM  /  DD  /  YYYY" /></Field>
-      <PrimaryButton type="submit">Continue</PrimaryButton>
+      <div className="profile-fields">
+        <Field label="First name"><input required value={state.user.firstName} onChange={(e) => patchUser({ firstName: e.target.value })} /></Field>
+        <Field label="Last name"><input required value={state.user.lastName} onChange={(e) => patchUser({ lastName: e.target.value })} /></Field>
+        <PhoneField value={state.user.phone} onChange={(phone) => patchUser({ phone })} />
+        <Field label="Date of birth"><input className="profile-date-field" required inputMode="numeric" value={state.user.birthdate} onChange={(e) => patchUser({ birthdate: e.target.value })} placeholder="MM  /  DD  /  YYYY" /></Field>
+      </div>
+      <RegistrationActions onBack={onBack} submitLabel="Continue" />
     </form>
   </main>
 }
 
-function RoleScreen({ onContinue, onBack }: { onContinue: () => void; onBack: () => void }) {
+const joiningRoles = {
+  free_agent: { title: 'Join as a free agent', description: 'We’ll match you with a team.' },
+  existing_team: { title: 'Join an existing team', description: 'Requires coach approval.' },
+  coach: { title: 'Create and coach a team', description: 'Requires commissioner approval.' },
+} as const
+
+function RoleScreen({ onChoose, onBack }: {
+  onChoose: (role: keyof typeof joiningRoles) => void
+  onBack: () => void
+}) {
   return <main className="screen registration-screen role-screen">
-    <BackButton onClick={onBack} /><BrandHeader /><SeasonTitle />
-    <section className="form-panel role-panel">
-      <h2>How are you joining?</h2>
+    <BrandHeader />
+    <h1 id="role-heading" className="registration-title">How are you joining?</h1>
+    <section className="form-panel role-panel" aria-labelledby="role-heading">
       <div className="role-options">
-        <button className="role-card" type="button" onClick={onContinue}><strong>Join as a free agent</strong><span>We’ll match you with a team.</span></button>
-        <button className="role-card" type="button" onClick={onContinue}><strong>Create and coach a team</strong><span>Requires commissioner approval.</span></button>
+        {(['free_agent', 'existing_team', 'coach'] as const).map(value =>
+          <button type="button" className="role-choice" key={value} onClick={() => onChoose(value)}>
+            <strong>{joiningRoles[value].title}</strong>
+            <span>{joiningRoles[value].description}</span>
+          </button>
+        )}
       </div>
+      <RegistrationActions onBack={onBack} />
     </section>
   </main>
+}
+
+const registrationTeams = [...new Set(fridayGames.flatMap(game => [game.home.name, game.away.name, game.crew]))].sort()
+const rosterCategories = ['Female roster category', 'Male roster category', 'Open roster category']
+
+const freeAgentPolicies = {
+  yes: 'Yes, assign free agents to my team.',
+  maybe: "Maybe, I'll decide later.",
+  no: "No, I'll recruit my own players.",
+}
+
+function CoachFields({ registration, update }: {
+  registration: DemoState['registration']
+  update: (patch: Partial<DemoState['registration']>) => void
+}) {
+  return <>
+    <Field label="Team name"><input required pattern=".*\S.*" placeholder="Enter team name" value={registration.coachTeamName ?? ''} onChange={e => update({ coachTeamName: e.target.value })} /></Field>
+    <Field label="Team experience level"><select required value={registration.teamExperience ?? ''} onChange={e => update({ teamExperience: e.target.value })}>
+      <option value="">Select..</option>
+      {['New to kickball', 'Played before', 'Experienced'].map(level => <option key={level}>{level}</option>)}
+    </select></Field>
+    <Field label="How many players do you already have?">
+      <input required type="number" min="0" step="1" aria-describedby="coach-player-hint" placeholder="Enter number of players" value={registration.playerCount ?? ''} onChange={e => update({ playerCount: e.target.value })} />
+      <small id="coach-player-hint">Include yourself if you're playing.</small>
+    </Field>
+    <fieldset className="coach-policy">
+      <legend>Would you like help filling your roster?</legend>
+      {Object.entries(freeAgentPolicies).map(([value, label]) => <label key={value}>
+        <input type="radio" name="free-agent-policy" required value={value} checked={registration.freeAgentPolicy === value} onChange={() => update({ freeAgentPolicy: value })} />{label}
+      </label>)}
+    </fieldset>
+    <Field label="Message to coach (optional)"><textarea placeholder="Add a message..." value={registration.coachMessage ?? ''} onChange={e => update({ coachMessage: e.target.value })} /></Field>
+    <p className="captain-note"><img src="/registration/captain-info.svg" alt="" />Your team requires commissioner approval. You can complete registration while approval is pending.</p>
+  </>
 }
 
 function DetailsScreen({ state, patchRegistration, onComplete, onBack }: { state: DemoState; patchRegistration: (patch: Partial<DemoState['registration']>) => void; onComplete: () => Promise<void>; onBack: () => void }) {
@@ -297,23 +374,42 @@ function DetailsScreen({ state, patchRegistration, onComplete, onBack }: { state
     catch (error) { setSubmitError(error instanceof Error ? error.message : 'Unable to complete registration.') }
     finally { setSubmitting(false) }
   }
-  return <main className="screen registration-screen details-screen">
-    <BackButton onClick={onBack} /><BrandHeader /><SeasonTitle />
-    <form className="form-panel details-panel" onSubmit={submit}>
-      <h2>Help us find your team</h2>
+  const joiningTeam = state.registration.role === 'existing_team'
+  const coaching = state.registration.role === 'coach'
+  return <main className={'screen registration-screen ' + (joiningTeam || coaching ? 'join-team-screen' : 'details-screen')}>
+    <BrandHeader />
+    <h1 className="registration-title">{coaching ? joiningRoles.coach.title : joiningTeam ? 'Join a team' : 'Help us find your team'}</h1>
+    <form className={'form-panel ' + (joiningTeam || coaching ? 'role-panel join-team-panel' : 'details-panel')} onSubmit={submit}>
+      {coaching ? <CoachFields registration={state.registration} update={patchRegistration} /> : joiningTeam ? <>
+        <Field label="Which team are you joining?"><select required value={state.registration.requestedTeam ?? ''} onChange={e => patchRegistration({ requestedTeam: e.target.value })}>
+          <option value="">Select a team...</option>
+          {registrationTeams.map(team => <option key={team}>{team}</option>)}
+        </select></Field>
+        <Field label="Roster category/gender"><select required value={state.registration.rosterCategory} onChange={e => patchRegistration({ rosterCategory: e.target.value })}>
+          <option value="">Select..</option>
+          {rosterCategories.map(category => <option key={category}>{category}</option>)}
+        </select></Field>
+        <Field label="Message to captain (optional)"><textarea placeholder="Add a message..." value={state.registration.captainMessage ?? ''} onChange={e => patchRegistration({ captainMessage: e.target.value })} /></Field>
+        <p className="captain-note"><img src="/registration/captain-info.svg" alt="" />Your team captain will need to approve your request. You can continue registering in the meantime.</p>
+      </> : <>
       <SelectField label="Experience level" required value={state.registration.experience} onChange={(value) => patchRegistration({ experience: value })} options={['New to kickball', 'Played before', 'Experienced']} />
-      <SelectField label="Roster category/gender" required value={state.registration.rosterCategory} onChange={(value) => patchRegistration({ rosterCategory: value })} options={['Female roster category', 'Male roster category', 'Open roster category']} />
+      <SelectField label="Roster category/gender" required value={state.registration.rosterCategory} onChange={(value) => patchRegistration({ rosterCategory: value })} options={rosterCategories} />
       <SelectField label="Position preference" required value={state.registration.position} onChange={(value) => patchRegistration({ position: value })} options={['No preference', 'Pitcher', 'Catcher', 'Infield', 'Outfield']} />
       <Field label="Want to play with someone?"><input type="email" value={state.registration.preferredTeammates} onChange={(e) => patchRegistration({ preferredTeammates: e.target.value })} placeholder="name@email.com" /></Field>
       <Field label="Anything else we should know?"><textarea value={state.registration.notes} onChange={(e) => patchRegistration({ notes: e.target.value })} placeholder="Enter" /></Field>
+      </>}
       {submitError && <p className="form-error" role="alert">{submitError}</p>}
-      <button className="primary-button" type="submit" disabled={submitting}><span>{submitting ? 'Submitting…' : 'Continue'}</span><ChevronRight size={22} /></button>
+      <RegistrationActions onBack={onBack} disabled={submitting} submitLabel={submitting ? 'Submitting…' : 'Continue'} />
     </form>
   </main>
 }
 
 function StatusScreen({ state, onBack, onCommissioner }: { state: DemoState; onBack: () => void; onCommissioner: () => void }) {
   const [showNotice, setShowNotice] = useState(true)
+  const coach = state.registration.role === 'coach'
+  const joiningTeam = state.registration.role === 'existing_team'
+  const teamNotice = `Your request to join ${state.registration.requestedTeam} is awaiting coach approval.`
+  const confirmation = joiningTeam ? 'Team request submitted' : coach ? 'Coaching request submitted' : 'You’re on the free-agent list'
   const experience = formatExperience(state.registration.experience) === 'First season' ? 'Intermediate' : formatExperience(state.registration.experience)
   const roster = state.registration.rosterCategory || 'Coed'
   const teammate = state.registration.preferredTeammates || 'Sarah@email.com'
@@ -324,20 +420,25 @@ function StatusScreen({ state, onBack, onCommissioner }: { state: DemoState; onB
       <div className="status-brandbar"><div className="status-sport"><img src="/assets/status-sport.svg" alt="Kickball" /></div></div>
     </header>
     <section className="status-overview">
-      <h1>Free-agent</h1>
-      <p className="status-confirmed"><img src="/assets/status-check.svg" alt="" />You’re on the free-agent list</p>
+      <h1>{joiningTeam ? state.registration.requestedTeam : coach ? state.registration.coachTeamName || 'Team coach' : 'Free-agent'}</h1>
+      <p className="status-confirmed"><img src="/assets/status-check.svg" alt="" />{confirmation}</p>
     </section>
     <section className="status-sections">
       <div className="status-section">
-        <h2>Matching in progress</h2>
+        <h2>{joiningTeam ? 'Awaiting coach approval' : coach ? 'Awaiting commissioner approval' : 'Matching in progress'}</h2>
         <div className="status-section-body">
-          <p>Nothing needed from you right now. We’ll notify you when you’re assigned.</p>
-          <p className="status-steps"><span>Submitted</span> → <strong>Matching</strong> → Team assigned → Pay</p>
+          {joiningTeam ? <p>{teamNotice}</p> : coach ? <p>Your request to create and coach a team is awaiting review.</p> : <><p>Nothing needed from you right now. We’ll notify you when you’re assigned.</p>
+          <p className="status-steps"><span>Submitted</span> → <strong>Matching</strong> → Team assigned → Pay</p></>}
         </div>
       </div>
       <div className="status-section preferences-section">
         <div className="status-section-heading"><h2>Your preferences</h2><button type="button" aria-label="Edit preferences"><img src="/assets/status-edit.svg" alt="" /></button></div>
-        <div className="status-section-body"><p>Experience: {experience}</p><p>Roster: {roster}</p><p>Playing with: {teammate}</p></div>
+        <div className="status-section-body">{coach ? <>
+          {state.registration.teamExperience && <p>Team experience: {state.registration.teamExperience}</p>}
+          {state.registration.playerCount && <p>Current players: {state.registration.playerCount}</p>}
+          {state.registration.freeAgentPolicy && <p>{freeAgentPolicies[state.registration.freeAgentPolicy as keyof typeof freeAgentPolicies]}</p>}
+          {state.registration.coachMessage && <p>Message to coach: {state.registration.coachMessage}</p>}
+        </> : <>{!joiningTeam && <p>Experience: {experience}</p>}<p>Roster: {roster}</p>{joiningTeam ? state.registration.captainMessage && <p>Message to captain: {state.registration.captainMessage}</p> : <p>Playing with: {teammate}</p>}</>}</div>
       </div>
       <div className="status-section league-section">
         <h2>Around the league</h2>
@@ -354,7 +455,7 @@ function StatusScreen({ state, onBack, onCommissioner }: { state: DemoState; onB
       <img className="status-notice-badge" src="/assets/status-confirmed.svg" alt="" />
       <button className="status-notice-x" type="button" aria-label="Close notification" onClick={() => setShowNotice(false)}><img src="/assets/status-close.svg" alt="" /></button>
       <div className="status-notice-content">
-        <div><h2 id="status-notice-title">You’re on the free-agent list</h2><p>We’ll match you with a team and notify you by email and text. Once assigned, you’ll pay to confirm your spot.</p></div>
+        <div><h2 id="status-notice-title">{confirmation}</h2><p>{joiningTeam ? teamNotice : coach ? 'Your request requires commissioner approval.' : 'We’ll match you with a team and notify you by email and text. Once assigned, you’ll pay to confirm your spot.'}</p></div>
         <button className="close-button" type="button" onClick={() => setShowNotice(false)}>Close</button>
       </div>
     </section>}
@@ -394,7 +495,41 @@ const commissionerPlayers: CommissionerPlayer[] = [
   { id: 'mock-grub', name: 'Grub Funster', image: '/assets/player-grub.png', lines: ['Waiting 1 day · Experienced', 'Male roster category'] },
 ]
 
+const scoreKey = (game: Game) => 'weekday-commissioner.final-score.v1.' + game.id
+
+function loadSchedule(): Game[] {
+  const finals = new Map<string, FinalScore>()
+  for (const game of fridayGames) {
+    try {
+      const stored = localStorage.getItem(scoreKey(game))
+      if (!stored) continue
+      const score = JSON.parse(stored)
+      if (score?.status === 'final' && [score.homeScore, score.awayScore].every(n => Number.isSafeInteger(n) && n >= 0)) {
+        finals.set(game.id, score)
+      }
+    } catch {
+      // An unreadable entry should not prevent the rest of the schedule from loading.
+    }
+  }
+  const inProgress = finals.size > 0 || new URLSearchParams(window.location.search).get('schedule') === 'results'
+  return (inProgress ? gamesInProgress : fridayGames).map(game => ({ ...game, result: finals.get(game.id) ?? game.result }))
+}
+
 function CommissionerScreen({ state, onBack }: { state: DemoState; onBack: () => void }) {
+  const [games, setGames] = useState(loadSchedule)
+  useEffect(() => {
+    function syncScore(event: StorageEvent) {
+      if (event.key === null || fridayGames.some(game => scoreKey(game) === event.key)) setGames(loadSchedule())
+    }
+    window.addEventListener('storage', syncScore)
+    return () => window.removeEventListener('storage', syncScore)
+  }, [])
+
+  function saveFinalScore(game: Game, score: FinalScore) {
+    localStorage.setItem(scoreKey(game), JSON.stringify(score))
+    setGames(loadSchedule())
+  }
+
   const [stage, setStage] = useState<CommissionerStage>('overview')
   const [teamTab, setTeamTab] = useState('Issues')
   const [teamFilter, setTeamFilter] = useState('All')
@@ -466,30 +601,21 @@ function CommissionerScreen({ state, onBack }: { state: DemoState; onBack: () =>
     } catch { setAssignmentDelivery('failed') }
   }
 
-  if (stage === 'overview') return <main className="screen commissioner-screen overview-screen">
-    <CommissionerHeader overview onBack={onBack} />
-    <section className="commissioner-overview">
-      <h1>Overview</h1>
-      <div className="overview-scroll"><div className="overview-block">
-        <div className="overview-heading"><h2>Week 1</h2><button type="button" aria-label="Previous week" disabled><img src="/assets/week-arrow-back.svg" alt="" /></button><button type="button" aria-label="Next week"><img src="/assets/week-arrow-forward.svg" alt="" /></button></div>
-        <div className="readiness-list">
-          <strong>Opening night · Friday, Sept 25</strong><span>82% ready</span>
-          <button className="readiness-link" type="button" onClick={() => setStage('players')}><b>{freeAgentCount}</b> free agents need teams</button><span><b>4</b> players haven’t paid</span>
-          <span><b>2</b> teams need coaches</span><span><b>7</b> players need shirt sizes</span>
-          <span><b>3</b> waivers unsigned</span><span><b>1</b> game needs a referee</span>
-          <span>Opening-week email needs to be scheduled</span>
-        </div>
-        <nav className="overview-links"><button onClick={() => setStage('players')}>People</button><button onClick={() => setStage('team-list')}>Teams</button><button>Schedule</button><button onClick={() => setStage('email-list')}>Email</button></nav>
-      </div>
-      <div className="overview-block activity-block"><h2>Activity</h2><div className="activity-list">
-        <p><b>John S.</b> registered.<small>Just now</small></p>
-        <p><b>Opening-week announcement</b> sent to <b>84 players</b><small>Just now</small></p>
-        <p><b>Sarah J.</b> assigned to <b>Team Red</b><small>2m ago</small></p>
-        <p><b>Dwight Murphy field</b> confirmed for <b>Week 2</b><small>3 hours ago</small></p>
-        <p><b>Samuel J.</b> accepted coach invitation<small>3 hours ago</small></p>
-      </div><button className="view-all">View all</button></div></div>
-    </section>
-  </main>
+  if (stage === 'overview') return <Dashboard powerFlow={new URLSearchParams(window.location.search).get('flow') === 'power'} freeAgents={freeAgentCount}
+    schedule={{ games, onFinalize: saveFinalScore }}
+    onNavigate={destination => {
+      if (destination === 'Players') { setPeopleFilter('Free agents'); setPeopleTab('Players'); setStage('players') }
+      if (destination === 'Teams') { setTeamFilter('All'); setStage('team-list') }
+      if (destination === 'Messages') setStage('email-list')
+    }}
+    onIssue={issue => {
+      if (issue === 'No coach' || issue === 'Payments') {
+        setTeamFilter(issue); setTeamTab('Issues'); setStage('team-list')
+      } else {
+        setPeopleFilter(issue); setPeopleTab('Players'); setStage('players')
+      }
+    }}
+  />
 
   if (stage === 'team-list') return <main className="screen commissioner-screen">
     <CommissionerHeader onBack={() => setStage('overview')} icon="/assets/commish-teams.svg" actionLabel="New team" onAction={() => setNewTeamOpen(true)} />
@@ -498,7 +624,7 @@ function CommissionerScreen({ state, onBack }: { state: DemoState; onBack: () =>
       <div className="team-filters">{['All', 'No coach', 'Roster', 'Payments'].map((filter) => <button key={filter} className={teamFilter === filter ? 'active' : ''} onClick={() => setTeamFilter(filter)}>{filter}{filter === 'All' ? ` (${10 + extraTeams.length})` : ''}</button>)}</div>
       <div className="player-scroll">
         {teamTab === 'Standings' ? <p className="people-empty">Standings will appear after the first game.</p> : <>
-          {teamFilter !== 'No coach' && <article className="team-issue-card"><img src="/assets/team-pitch-please.svg" alt="" /><div><h2>Pitch Please{teamTab === 'Issues' ? ' · 3 issues' : ''}</h2><p>11/14 players · Sarah Kim, coach</p>{teamTab === 'Issues' && <><p>3 roster spots open <button onClick={() => setStage('players')}>Assign players</button></p><p>2 players unpaid · $160 outstanding <button onClick={() => setTeamNotice('Payment reminder preview ready for Pitch Please. No email sent.')}>Send reminder</button></p><p>1 waiver missing <button onClick={() => setTeamNotice('Waiver request preview ready for Pitch Please. No email sent.')}>Request waiver</button></p></>}</div></article>}
+          {teamFilter !== 'No coach' && <article className="team-issue-card"><img src="/overview/pitch-please.svg" alt="" /><div><h2>Pitch Please{teamTab === 'Issues' ? ' · 3 issues' : ''}</h2><p>11/14 players · Sarah Kim, coach</p>{teamTab === 'Issues' && <><p>3 roster spots open <button onClick={() => setStage('players')}>Assign players</button></p><p>2 players unpaid · $160 outstanding <button onClick={() => setTeamNotice('Payment reminder preview ready for Pitch Please. No email sent.')}>Send reminder</button></p><p>1 waiver missing <button onClick={() => setTeamNotice('Waiver request preview ready for Pitch Please. No email sent.')}>Request waiver</button></p></>}</div></article>}
           {(teamFilter === 'All' || teamFilter === 'No coach') && <article className="team-issue-card"><img src="/assets/team-invite-ballers.png" alt="" /><div><h2>Ball Busters</h2><p>14/14 players · No coach</p>{teamTab === 'Issues' && <><p>Coach needed <button onClick={() => { setPeopleTab('Coaches'); setStage('players') }}>Assign coach</button></p><p>3 invitations pending · 6 days <button onClick={() => setTeamNotice('Invitation resend preview ready for Ball Busters. No email sent.')}>Resend invites</button></p></>}</div></article>}
           {(teamFilter === 'All' || teamFilter === 'Roster') && <article className="team-issue-card"><img src="/assets/team-ball-of-duty.svg" alt="" /><div><h2>Ball of Duty</h2><p>13/14 players · Jason Martinez, coach</p>{teamTab === 'Issues' && <p>1 roster spot open · $80 potential revenue <button onClick={() => setStage('players')}>Assign players</button></p>}</div></article>}
           {extraTeams.map((name) => <article className="team-issue-card" key={name}><div><h2>{name}</h2><p>0/14 players · No coach</p><button onClick={() => setStage('players')}>Assign players</button></div></article>)}
@@ -636,9 +762,6 @@ function RichTextEditor() {
 
 function formatExperience(value: string) { return value || 'First season' }
 
-function Field({ label, optional, children }: { label: string; optional?: boolean; children: React.ReactNode }) {
-  return <label className="field"><span>{label}{optional && <small>Optional</small>}</span>{children}</label>
-}
 
 function PhoneField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const digits = value.replace(/\D/g, '').slice(0, 10)
@@ -701,7 +824,7 @@ function SelectField({ label, value, onChange, options, required }: { label: str
       <span>{value || 'Select..'}</span>
       <ChevronDown className="select-chevron" size={24} />
     </button>
-    {open && <div className="select-menu" role="listbox" aria-label={label}>
+    <div className="select-menu" inert={!open} role="listbox" aria-label={label}>
       {options.map((option) => <button
         className="select-option"
         type="button"
@@ -710,8 +833,67 @@ function SelectField({ label, value, onChange, options, required }: { label: str
         key={option}
         onClick={() => { onChange(option); setOpen(false) }}
       >{option}</button>)}
-    </div>}
+    </div>
   </div>
 }
 
-createRoot(document.getElementById('root')!).render(<App />)
+function leaguePage(url: URL) {
+  if (url.searchParams.has('league') && url.searchParams.get('league') === readSettings().slug) return 'home'
+  return url.searchParams.get('flow')
+}
+
+function LeagueSite() {
+  const site = useWebsiteSettings()
+  const [page, setPage] = useState(() => leaguePage(new URL(location.href)))
+  const custom = page?.startsWith('page-') ? readPages().find(p => p.id === page) : undefined
+  useEffect(() => {
+    if (window.parent !== window) window.parent.postMessage('league-page-changed', location.origin)
+    document.title = custom ? custom.title : page === 'schedule-preview' ? 'Spring ’27 Schedule · Local Legends' : 'Local Legends · Santa Barbara ' + site.sport
+  }, [page, site.sport, custom?.title])
+
+  useEffect(() => {
+    const restore = () => flushSync(() => setPage(leaguePage(new URL(location.href))))
+    window.addEventListener('popstate', restore)
+    return () => window.removeEventListener('popstate', restore)
+  }, [])
+
+  function navigate(event: React.MouseEvent) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    const link = event.target instanceof Element && event.target.closest('a')
+    if (!link || link.target || link.hasAttribute('download')) return
+    const url = new URL(link.href)
+    const next = leaguePage(url)
+    if (url.origin !== location.origin || url.hash || next === page || (next !== 'home' && next !== 'schedule-preview')) return
+    event.preventDefault()
+    const changePage = () => {
+      history.pushState(null, '', url)
+      flushSync(() => setPage(next))
+      window.scrollTo(0, 0)
+    }
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.startViewTransition(changePage)
+    } else {
+      changePage()
+    }
+  }
+
+  return <div onClick={navigate} style={{
+    '--league-primary': site.primary,
+    '--league-secondary': site.secondary,
+    '--league-font': fonts[site.font],
+    '--league-badge': site.lightLogo ? 'url("' + site.lightLogo + '")' : undefined,
+  } as React.CSSProperties}>
+    {site.favicon && <link rel="icon" href={site.favicon} />}
+    {page?.startsWith('page-') && !custom ? <p>Page unavailable. <a href="?flow=home">Home</a></p> : custom ? <div className="league-home">
+      <LeagueHeader page="custom" />
+      <main className="website-custom"><h1>{custom.title}</h1><p>{custom.body}</p></main>
+      <LeagueFooter page="custom" />
+    </div> : page === "home" ? <Homepage /> : <SchedulePreview />}
+  </div>
+}
+
+const page = leaguePage(new URL(location.href))
+const springSignup = import.meta.env.MODE === 'client-demo' || (page === 'registration' && !new URLSearchParams(location.search).has('enrollment'))
+createRoot(document.getElementById('root')!).render(
+  springSignup ? <SpringRegistration /> : page === 'home' || page === 'schedule-preview' || page?.startsWith('page-') ? <LeagueSite /> : <App />
+)

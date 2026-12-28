@@ -1,3 +1,5 @@
+import { coachIdeas } from './coachIdeas.ts'
+import { springCheckout, springFeed, springOpenings } from './spring.ts'
 import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -68,6 +70,9 @@ export function registrationApi(env: Record<string, string> = process.env as Rec
       server.middlewares.use(async (request, response, next) => {
         if (!request.url?.startsWith('/api/')) return next()
         try {
+          if (request.method === 'GET' && request.url === '/api/spring27/teams') {
+            return json(response, 200, springOpenings())
+          }
           if (request.method === 'GET' && request.url === '/api/registrations') {
             const registrations = await loadRegistrations()
             return json(response, 200, { registrations: registrations.filter((item) => item.registration.status !== 'assigned').map((item) => ({
@@ -96,13 +101,37 @@ export function registrationApi(env: Record<string, string> = process.env as Rec
 
           if (request.method !== 'POST') return next()
 
+          if (request.url === '/api/spring27/coach-ideas') {
+            const { brief } = await readBody(request)
+            const local = /^localhost$|^127\.0\.0\.1$/.test(request.headers.host?.split(':')[0] || '')
+            return json(response, 200, await coachIdeas(brief, local ? env.OPENAI_API_KEY : undefined))
+          }
+
+          if (request.url === '/api/spring27/feed') {
+            const result = springFeed(await readBody(request))
+            return json(response, 'error' in result ? 400 : 200, result)
+          }
+
+          if (request.url === '/api/spring27') {
+            const result = springCheckout(await readBody(request))
+            return json(response, 'error' in result ? 400 : 200, result)
+          }
+
           if (request.url === '/api/registrations') {
             const body = await readBody(request)
             const email = String(body?.user?.email || '').trim().toLowerCase()
             if (!/^\S+@\S+\.\S+$/.test(email)) return json(response, 400, { error: 'A valid email address is required.' })
             if (!body?.user?.firstName || !body?.user?.lastName) return json(response, 400, { error: 'First and last name are required.' })
             if (!body?.user?.phone || !body?.user?.birthdate) return json(response, 400, { error: 'Mobile number and date of birth are required.' })
-            if (!body?.registration?.experience || !body?.registration?.rosterCategory || !body?.registration?.position) return json(response, 400, { error: 'Complete all required team-matching fields.' })
+            if (body?.registration?.role === 'coach') {
+              const { coachTeamName, teamExperience, playerCount, freeAgentPolicy } = body.registration
+              if (typeof coachTeamName !== 'string' || !coachTeamName.trim() || !['New to kickball', 'Played before', 'Experienced'].includes(teamExperience)
+                || !/^\d+$/.test(String(playerCount)) || !Number.isSafeInteger(Number(playerCount)) || !['yes', 'maybe', 'no'].includes(freeAgentPolicy)) {
+                return json(response, 400, { error: 'Complete the required team details and free-agent preference.' })
+              }
+            } else if (body?.registration?.role === 'existing_team') {
+              if (!body.registration.requestedTeam?.trim() || !body.registration.rosterCategory) return json(response, 400, { error: 'Select a team and roster category.' })
+            } else if (!body?.registration?.experience || !body?.registration?.rosterCategory || !body?.registration?.position) return json(response, 400, { error: 'Complete all required team-matching fields.' })
             const registrations = await loadRegistrations()
             const existingIndex = registrations.findIndex((item) => item.user.email === email)
             const registration: StoredRegistration = {

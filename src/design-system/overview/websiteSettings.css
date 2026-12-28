@@ -1,0 +1,26 @@
+.ws-settings { font-size: 14px; padding-bottom: 20px; }
+.ws-settings h2 { margin: 0; font-size: 18px; }
+.ws-settings small { display: block; font-size: 13px; color: #606875; }
+.ws-settings > small { margin: 3px 0 18px; }
+.ws-settings [role=alert] { position: sticky; top: 0; z-index: 1; background: #fff1ee; color: #962514; padding: 8px; }
+.ws-group { border-top: 1px solid #dfe4eb; }
+.ws-group summary { list-style: none; display: flex; gap: 10px; align-items: center; cursor: pointer; padding: 15px 0; font-weight: 500; }
+.ws-group summary::-webkit-details-marker { display: none; }
+.ws-group summary svg { color: #526681; }
+.ws-group summary svg:last-child { margin-left: auto; }
+.ws-group[open] summary svg:last-child { transform: rotate(180deg); }
+.ws-group > div { display: grid; gap: 12px; padding: 0 0 18px; }
+.ws-group :is(select,input[type=text]) { display: block; width: 100%; margin-top: 4px; background: white; border: 1px solid #d6dde5; padding: 8px; border-radius: 8px; font: inherit; }
+.ws-group :is(button,a), .ws-image label { color: #275993; font-size: 13px; background: transparent; border: 0; padding: 0; justify-self: start; cursor: pointer; overflow-wrap: anywhere; }
+.ws-group button:disabled { opacity: .5; }
+.ws-image, .ws-toggle, .ws-color { display: flex; align-items: center; gap: 10px; }
+.ws-image { flex-wrap: wrap; }
+.ws-image span { width: 100%; }
+.ws-image img { object-fit: contain; width: 54px; height: 54px; padding: 5px; border-radius: 8px; background: white; }
+.ws-image img[data-dark=true] { background: #343e49; }
+.ws-image label { position: relative; overflow: hidden; }
+.ws-image label:focus-within { outline: 2px solid; }
+.ws-image input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.ws-toggle input, .ws-color code { margin-left: auto; }
+.ws-toggle input { accent-color: #275993; width: 17px; height: 17px; }
+.ws-color input { width: 36px; height: 32px; padding: 0; border: none; background: none; cursor: pointer; }

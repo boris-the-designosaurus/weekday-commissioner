@@ -8,3 +8,4 @@ data/registrations.json
 .DS_Store
 .env.*
 !.env.example
+storybook-static/

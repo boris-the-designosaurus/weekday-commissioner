@@ -1,0 +1,141 @@
+@media (min-width: 1081px) {
+  .wc-dashboard:has(.website-workspace) {
+    --wc-nav-gap: 16px;
+    padding: 12px 12px 24px 16px;
+  }
+  .wc-dashboard:has(.website-workspace) .wc-sidebar { width: 84px; }
+  .wc-workspace-shell:has(.website-workspace) { border-radius: 15px; }
+}
+.wc-dashboard .wc-workspace-shell .wc-workspace[data-page="Website"] {
+  border-left: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 15px;
+}
+.wc-workspace[data-page="Website"] .wc-overview-content {
+  max-width: none;
+  height: 100%;
+  container-type: inline-size;
+}
+.website-workspace {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--wc-color-custom-bg-canvas);
+}
+.website-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 29px 40px 16px;
+  min-height: 81px;
+  background: #fbfcfd;
+  font-weight: 500;
+}
+.website-file {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #616873;
+  background: white url('/overview/file-chevron.svg') right 8px center / 16px no-repeat;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 5px 48px 5px 8px;
+  font-size: 14px;
+  line-height: 24px;
+}
+.website-file span { color: #19191e; }
+.website-file select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.website-file:hover { border-color: #9ca3af; }
+.website-file:focus-within { outline: 2px solid var(--wc-color-custom-icon-navigation); }
+.website-toolbar .tb-actions { align-items: center; }
+.website-toolbar a {
+  padding: 7px 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 100px;
+  background: white;
+  color: #19191e;
+  font-size: 13px;
+  line-height: 16px;
+  text-decoration: none;
+}
+.website-toolbar :is(a,button):hover { filter: brightness(.95); }
+.website-devices {
+  display: flex;
+  background: #e9ecf2;
+  border: 1px solid #e9ecf2;
+  border-radius: 100px;
+}
+.website-toolbar .website-devices button {
+  display: grid;
+  place-items: center;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+}
+.website-devices img { display: block; }
+.website-toolbar .website-devices button[aria-pressed=true] {
+  background: white;
+  box-shadow: 0 .803px .301px #0000000f;
+}
+.website-devices button:first-child[aria-pressed=false] img { opacity: .5; }
+.website-devices button[aria-pressed=true] img { filter: contrast(16); }
+.website-workspace iframe { flex: 1; min-height: 0; border: 0; width: 100%; margin: 0 auto; background: white; }
+.website-workspace iframe[data-phone=true] { max-width: 390px; }
+.website-toolbar .website-edit[aria-pressed=true] { background: #000; color: white; border-color: #000; }
+.website-description { display: grid; gap: 12px; min-width: 0; }
+.website-description textarea { width: 100%; padding: 0; resize: vertical; border: none; outline: none; font: inherit; line-height: 1.4; }
+.website-selection {
+  display: flex; gap: 8px; align-items: center; padding: 8px;
+  background: #f4f6f8; border: 1px solid #e5e7eb; border-radius: 10px; font-size: 13px;
+}
+.website-selection span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.website-selection small, .website-request { display: block; font-size: 12px; color: #616873; margin-bottom: 3px; }
+.website-selection svg { flex: none; }
+.wc-chat-composer .website-selection button { margin-left: auto; flex: none; width: 24px; height: 24px; padding: 0; color: #19191e; background: transparent; }
+.wc-chat-composer .website-selection button:hover { background: #e5e7eb; }
+.wc-chat-composer .website-hint { color: #616873; }
+.wc-chat-composer:has(.website-hint) button:disabled, .wc-chat-composer:has(.website-description) button:disabled { opacity: .4; }
+@container (max-width: 630px) {
+  .website-toolbar { padding: 28px 12px 12px 40px; }
+  .website-toolbar .tb-actions { margin-left: auto; }
+}
+@container (max-width: 414px) {
+  .website-toolbar { padding-left: 12px; }
+  .website-file { margin-left: 28px; }
+  .website-toolbar .tb-actions { gap: 5px; }
+  .website-toolbar .tb-actions > :is(button,a,span) { padding-inline: 9px; }
+}
+
+.website-files { flex: 1; background: #fbfcfd; overflow: auto; padding: 104px 40px 40px; font-size: 14px; }
+.website-files h1 { display: flex; align-items: center; gap: 8px; margin: 0 0 32px; font-size: 32px; line-height: 38px; font-weight: 800; color: #191614; }
+.website-files .wc-player-filter select { field-sizing: content; min-width: 80px; background-image: url('/overview/website-chevron.svg'); }
+.website-files .tb-actions { margin-left: auto; }
+.website-files .tb-actions button { width: auto; height: 36px; font-size: 14px; }
+.website-files table { table-layout: fixed; min-width: 755px; font-size: 14px; }
+.wc-dashboard .website-files thead tr { height: 48px; }
+.website-files thead th { font-weight: 500; }
+.website-files td { height: 40px; padding-block: 4px; }
+.website-files td span[data-status=Published] { background: var(--wc-color-bg-accent-green-subtlest); color: var(--wc-color-text-accent-green); line-height: 20px; }
+.website-files .wc-column-sort span { display: none; }
+.website-files .wc-column-sort:hover span { display: inline; }
+.website-files .website-open { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; background: transparent; border: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.website-files tr:hover .website-open { text-decoration: underline; }
+.website-files textarea { resize: vertical; font: inherit; padding: 10px; border: 1px solid #d6dde5; border-radius: 6px; }
+.website-file-controls { display: flex; align-items: center; gap: 8px; }
+.website-file-controls button { display: grid; place-items: center; width: 32px; height: 32px; background: white; border: 1px solid #e5e7eb; border-radius: 50%; cursor: pointer; }
+.website-file span { max-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.website-custom { padding: 64px var(--league-gutter); min-height: 65vh; white-space: pre-wrap; overflow-wrap: anywhere; }
+.website-custom h1 { margin-bottom: 20px; }
+@container (max-width: 630px) {
+  .website-files { padding: 84px 16px 24px; }
+  .website-files .wc-player-toolbar input { flex: 1; min-width: 120px; }
+}
+@container (max-width: 414px) {
+  .website-file-controls { margin-left: 28px; }
+  .website-file-controls .website-file { margin-left: 0; }
+}

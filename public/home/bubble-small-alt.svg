@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="283.067" height="181.278" viewBox="0 0 283.067 181.278" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Subtract" filter="url(#filter0_d_0_117)">
+<path d="M260.106 1.64C270.975 1.64 279.787 10.4509 279.787 21.3197V142.68C279.787 160.667 269.26 170.871 257.273 176.358C257.99 174.427 258.384 172.335 258.384 170.15C258.383 160.413 250.6 152.52 240.999 152.52H22.9597C12.0909 152.52 3.28011 143.709 3.28 132.84V21.3197C3.28017 10.451 12.091 1.64017 22.9597 1.64H260.106Z" fill="white"/>
+</g>
+<defs>
+<filter id="filter0_d_0_117" x="0" y="0" width="283.067" height="181.278" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1.64"/>
+<feGaussianBlur stdDeviation="1.64"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.08 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_117"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_117" result="shape"/>
+</filter>
+</defs>
+</svg>

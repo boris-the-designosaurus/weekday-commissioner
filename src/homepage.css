@@ -1,0 +1,178 @@
+@font-face { font-family: "Indie Flower"; src: url('/home/indie-flower.woff2'); font-display: swap; }
+
+.league-home {
+  --space: calc(64px + 36 * var(--step));
+  --gap: calc(32px + 20 * var(--step));
+  --paper: #f7f5f2;
+  color: #19191e;
+  background: var(--paper);
+  font: 400 16px/1.4 var(--league-font, LeagueInter, sans-serif);
+  overflow: clip;
+}
+.league-home :is(h1,h2,h3,p,blockquote,figure) { margin: 0; }
+.league-home section[id] { scroll-margin-top: var(--league-header-height); }
+.league-home img { display: block; }
+.league-home a { color: inherit; text-decoration: none; }
+.league-home button { cursor: pointer; border: none; background: transparent; }
+.league-home :is(a,button):hover { filter: brightness(.92); text-decoration: underline; }
+.lh-hero {
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  position: relative;
+  isolation: isolate;
+  min-height: calc(500px + 49 * var(--step));
+  padding: 40px var(--league-gutter);
+  gap: calc(24px + 9 * var(--step));
+}
+.lh-hero picture, .lh-hero::before { position: absolute; inset: 0; z-index: -1; }
+.lh-hero picture { z-index: -2; }
+.lh-hero picture img { width: 69.6%; height: 100%; margin-left: auto; opacity: .7; }
+.lh-hero::before { content: ''; background: linear-gradient(90deg,#393939 35.7%,#424242cf 49.1%,transparent 62.3%); }
+.lh-hero::after { content: ''; position: absolute; width: 96px; height: 99px; bottom: -44px; left: calc(50% - 25px); background: var(--league-badge, url('/home/hero-badge.svg')) center/contain no-repeat; }
+.lh-hero h1 { font-size: calc(56px + 28 * var(--step)); font-weight: 800; letter-spacing: -.03em; line-height: 1.08; }
+.lh-hero p { max-width: calc(435px + 152 * var(--step)); font-size: calc(19px + 9 * var(--step)); line-height: 1.38; }
+.lh-hero a { display: grid; place-items: center; width: 254px; min-height: 62px; text-align: center; overflow-wrap: anywhere; padding-inline: 12px; background: var(--red); border-radius: 40px; font-weight: 600; }
+.league-home section { padding: var(--space) 32px; text-align: center; }
+.league-home h2 { font-size: calc(44px + 28 * var(--step)); font-weight: 400; line-height: 1.08; letter-spacing: -.03em; }
+.league-home h2 + p { max-width: calc(700px + 106 * var(--step)); margin: calc(16px + 8 * var(--step)) auto 0; font-size: calc(18px + 9 * var(--step)); letter-spacing: -.03em; font-weight: 300; line-height: 1.38; }
+.league-home section > div { margin: var(--gap) auto 0; }
+.league-home #league { padding-bottom: calc(48px + 52 * var(--step)); }
+#league h2 img { width: min(100%, calc(696px + 375 * var(--step))); margin: auto; }
+.lh-facts { display: flex; gap: calc(24px + 56 * var(--step)); justify-content: center; text-align: left; }
+.lh-facts > div { display: grid; grid-template-rows: 38px 51px auto; }
+.lh-facts b { text-transform: uppercase; color: #ccaa68; font-size: 15px; }
+.lh-facts strong { font-size: calc(22px + 6 * var(--step)); }
+.lh-facts span { font-size: calc(16px + 3 * var(--step)); color: #52535b; }
+.lh-lineup { background: #fcfcfc; }
+.league-home :is(.lh-lineup,.lh-stats) h2 { font-weight: 300; }
+.lh-lineup > div { position: relative; max-width: 1314px; width: min(100%,92.5vw); aspect-ratio: 1314/691; container-type: inline-size; }
+.lh-lineup figure {
+  position: absolute; width: 33.64%; top: 2.8%; left: 1.75%; padding: 3.045% 3.045% 3.65%;
+  transform: rotate(-5.21deg); background: white; box-shadow: 0 8px 16px #0002;
+  font: 1.75cqw/1.38 'Indie Flower', cursive; text-align: left;
+}
+.lh-lineup figure:nth-child(2) { left: 35.1%; top: 19%; transform: rotate(9.58deg); }
+.lh-lineup figure:last-child { left: 64.45%; top: 4.1%; transform: rotate(-5.63deg); }
+.lh-lineup figure > div { aspect-ratio: 362/321; overflow: hidden; position: relative; }
+.lh-lineup img { width: 100%; height: 100%; object-fit: cover; }
+.lh-lineup figure:nth-child(2) img { width: 141.4%; height: 118.6%; transform: translate(-16%,-9%); }
+.lh-lineup figure:last-child img { position: absolute; width: 175.55%; height: auto; left: -32%; top: -41%; transform: rotate(-1.8deg); }
+.lh-lineup figcaption { margin-top: 1.98cqw; }
+.lh-lineup figure p { font-size: 1.37cqw; margin-top: .76cqw; color: #52535b; }
+.lh-stats { background: #393939; color: white; }
+.lh-stats > div { display: flex; gap: calc(24px + 56 * var(--step)); justify-content: center; }
+.lh-stats img { height: calc(71px + 13 * var(--step)); }
+.lh-reviews > div { display: flex; justify-content: center; gap: calc(24px + 36 * var(--step)); }
+.lh-reviews figure { width: calc(276.5px + 60.7 * var(--step)); text-align: left; color: black; container-type: inline-size; }
+.lh-reviews blockquote { position: relative; isolation: isolate; font-size: 5.34cqw; min-height: 57.24cqw; padding: 9.5cqw 10.7cqw 0; }
+.lh-reviews blockquote::before { content: ''; position: absolute; inset: -1.2cqw; height: 65.56cqw; background: url('/home/bubble.svg') center/contain no-repeat; transform: scaleX(-1); z-index: -1; }
+.lh-reviews figcaption { display: flex; align-items: center; gap: 3cqw; margin-left: 12%; font-size: 4cqw; line-height: 1.2; color: #52535b; position: relative; }
+.lh-reviews strong { color: #19191e; font-weight: 600; }
+.lh-reviews span { position: relative; }
+.lh-reviews span::after { content: ''; position: absolute; bottom: 0; right: 0; width: 3cqw; aspect-ratio: 1; background: url('/home/verified.svg') center/contain; }
+.lh-reviews img { width: 12.16cqw; aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
+.lh-reviews figure:nth-child(2) img { object-view-box: inset(11% 21% 31% 21%); }
+.league-home #register, .lh-faq { background: white; }
+#register > div, .lh-seasons > div, .lh-faq > div, .lh-sponsors > div { display: grid; grid-template-columns: repeat(3,1fr); max-width: 1211px; gap: calc(24px + 16 * var(--step)); }
+#register article { padding: calc(24px + 16 * var(--step)) calc(16px + 24 * var(--step)); border-radius: 32px; box-shadow: 0 2px 4px #00000014; text-align: left; display: flex; flex-direction: column; font-size: calc(18px + 2 * var(--step)); }
+#register article > div { display: flex; gap: 17px; height: 42px; margin-bottom: 22px; }
+#register i { width: 42px; background: url('/home/player.svg') center/contain no-repeat, url('/home/player-fill.svg') center/contain no-repeat; }
+#register h3 { font-size: inherit; }
+#register article p { flex: 1; margin-bottom: 24px; }
+#register a { display: block; align-self: center; padding: calc(14px + 2 * var(--step)) calc(16px + 16 * var(--step)); color: var(--red); background: color-mix(in srgb, var(--red) 10%, white); font-weight: bold; font-size: calc(16px + 2 * var(--step)); border-radius: 50px; line-height: 1.2; }
+.lh-seasons > div { max-width: 1240px; gap: calc(24px + 28 * var(--step)); }
+.lh-seasons article { background: white; overflow: hidden; border-radius: 8px; box-shadow: 0 1px 3px #0001; color: #333e4b; font-size: calc(16px + 2 * var(--step)); font-weight: 500; padding-bottom: 32px; }
+.lh-seasons article > div { height: 240px; position: relative; overflow: hidden; }
+.lh-seasons img { width: 611px; height: 400px; object-fit: cover; position: absolute; left: -58px; top: -124px; }
+.lh-seasons article:nth-child(2) img { top: -117px; left: -103px; }
+.lh-seasons article:last-child > div { background: url('/home/fall-base.png') -103px -117px/611px 400px no-repeat; }
+.lh-seasons article:last-child img { width: max(100%,436px); height: 775px; left: 50%; top: 50%; transform: translate(-50%,-50%); }
+.lh-seasons h3 { margin-top: 16px; line-height: 1.2; color: black; font-size: calc(18px + 4 * var(--step)); }
+.lh-seasons article p { margin: 6.5px 27px 0; }
+.lh-faq span { display: block; font-size: calc(16px + 4 * var(--step)); margin-bottom: 8px; }
+.lh-faq > div { text-align: left; max-width: 1241px; grid-template-columns: 1fr 1fr; gap: calc(24px + 32 * var(--step)); }
+.lh-faq details { border-top: 1px solid #d7dce1; }
+.lh-faq details:last-child { border-bottom: 1px solid #d7dce1; }
+.lh-faq summary { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 62px; padding: 10px 20px 10px 14px; font-size: calc(16px + 2 * var(--step)); font-weight: 600; }
+.lh-faq summary::-webkit-details-marker { display: none; }
+.lh-faq summary::after { content: ''; background: url('/home/expand.svg') center/contain no-repeat; flex: none; width: 18px; height: 18px; }
+.lh-faq details[open] summary::after { transform: rotate(45deg); }
+.lh-faq details p { padding: 0 40px 20px 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  .lh-faq { --faq-ease: cubic-bezier(.22, 1, .36, 1); }
+  .lh-faq summary::after { transition: transform 340ms var(--faq-ease); }
+  .lh-faq details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 380ms var(--faq-ease), opacity 220ms ease-out,
+      content-visibility 380ms allow-discrete;
+  }
+  .lh-faq details[open]::details-content { grid-template-rows: 1fr; opacity: 1; }
+  .lh-faq .lh-answer { min-height: 0; overflow: hidden; }
+}
+.league-home .lh-sponsors > div { grid-template-columns: repeat(4,1fr); max-width: 1158px; gap: calc(16px + 8 * var(--step)); margin-top: 24px; }
+.lh-sponsors > div > div { display: grid; place-items: center; background: white; border-radius: 12px; box-shadow: 0 1px 1px #0001; height: calc(208px + 77 * var(--step)); }
+.lh-sponsors img { width: min(88%,calc(160px + 78 * var(--step))); aspect-ratio: 238/212; object-fit: cover; }
+@media (min-width: 851px) and (max-width: 1100px) {
+  .lh-hero {
+    --photo-overlap: 68px;
+    min-height: calc(500px - var(--photo-overlap));
+    /* Preserve the space below the CTA when the description wraps. */
+    padding-block: 48px 102px;
+    justify-content: flex-start;
+    gap: 24px;
+  }
+  /* Only the photo extends behind the sticky header. */
+  .lh-hero picture { top: calc(-1 * var(--photo-overlap)); }
+}
+@media (max-width: 1100px) {
+  .lh-hero picture img { width: 100%; object-fit: cover; }
+  .lh-hero::before { background: linear-gradient(90deg,#393939fc,#393939f5 25%,#424242d1 48%,transparent 86%); }
+  .lh-hero::after { left: calc(50% - 48px); bottom: -49px; background-image: var(--league-badge, url('/home/hero-badge-small.svg')); }
+
+  .lh-reviews blockquote::before { background-image: url('/home/bubble-small.svg'); }
+  .lh-reviews figure:last-child blockquote::before { background-image: url('/home/bubble-small-alt.svg'); }
+  .lh-reviews span::after { background-image: url('/home/verified-small.svg'); }
+  #register article { line-height: 1.2; }
+  #register article p { margin-bottom: 14px; }
+}
+@media (max-width: 850px) {
+  .lh-facts, .lh-stats > div { display: grid; grid-template-columns: repeat(2,max-content); gap: 32px 64px; }
+  .lh-stats img { max-width: 100%; height: auto; }
+  .lh-reviews > div, #register > div, .lh-seasons > div { display: grid; grid-template-columns: 1fr; max-width: 420px; }
+  .lh-reviews figure { width: min(100%,337px); margin: auto; }
+  .league-home .lh-sponsors > div { grid-template-columns: 1fr 1fr; max-width: 520px; }
+}
+@media (max-width: 680px) {
+  .league-home { --league-header-height: 118px; }
+  .league-home { --space: 48px; }
+  .lh-hero { padding-block: 32px 56px; min-height: 460px; }
+  .lh-hero h1 { font-size: min(12vw,56px); }
+  .lh-hero picture img { object-position: 65% center; }
+  .lh-hero::before { background: linear-gradient(90deg,#222e,#2228 70%,#2222); }
+  .lh-hero p { font-size: 18px; max-width: 330px; }
+  .league-home section { padding-inline: 18px; }
+  .league-home h2 { font-size: min(9vw,42px); }
+  .league-home #league { padding-top: 64px; }
+  #league h2 img { width: 100%; }
+  .lh-facts,.lh-stats > div { grid-template-columns: 1fr 1fr; gap: 24px 12px; }
+  .lh-facts > div { display: flex; flex-direction: column; gap: 6px; }
+  .lh-facts strong { font-size: 17px; }
+  .lh-facts span { font-size: 14px; }
+  .lh-lineup > div { width: 100%; max-width: 360px; aspect-ratio: auto; display: grid; gap: 22px; }
+  .lh-lineup figure:nth-child(n) { position: relative; inset: auto; width: 90%; margin: auto; transform: rotate(-4deg); padding: 7%; font-size: 22px; }
+  .lh-lineup figure:nth-child(2) { transform: rotate(5deg); }
+  .lh-lineup figure p { font-size: 16px; }
+  .lh-stats img { width: auto; height: min(12vw,66px); }
+  .lh-faq > div { grid-template-columns: 1fr; gap: 0; }
+  .lh-faq > div > div:first-child details:last-child { border-bottom: 0; }
+  .lh-sponsors > div > div { height: auto; aspect-ratio: 1; }
+}
+
+@media (min-width: 1101px) {
+  .league-home #register > div { margin-top: calc(var(--gap) + 5 * var(--step)); }
+}

@@ -1,0 +1,37 @@
+@font-face { font-family: LeagueDM; src: url('/home/dm-sans.woff2'); font-weight: 100 900; font-display: swap; }
+.league-footer img { display: block; }
+.league-footer a { color: inherit; text-decoration: none; }
+.league-footer button { cursor: pointer; border: none; background: transparent; }
+.league-footer :is(a,button):hover { filter: brightness(.92); text-decoration: underline; }
+.league-footer {
+  --gutter: calc(32px + 68 * var(--step));
+  font-family: var(--league-font, LeagueInter, sans-serif);
+  scroll-margin-top: var(--league-header-height);
+  background: var(--red); color: black; padding: calc(56px + 44 * var(--step)) var(--gutter); font-size: calc(16px + 2 * var(--step)); line-height: 1.5; }
+.league-footer > a { display: block; max-width: 1240px; margin: auto; }
+.league-footer > a img { width: 96px; max-height: 100px; object-fit: contain; margin: -12px; }
+.lh-footer { display: grid; max-width: 1240px; margin: 40px auto 0; grid-template-columns: 22% auto auto 38%; justify-content: space-between; }
+.lh-footer :is(nav,form,.lh-social) { display: flex; flex-direction: column; align-items: flex-start; }
+.lh-footer :is(nav,form,.lh-social) strong { text-transform: uppercase; }
+.lh-footer nav a { text-decoration: underline; font-weight: 500; }
+.lh-footer nav a::before { content: '• '; }
+.lh-social img { width: 52px; margin-top: 16px; }
+.lh-footer form { gap: 24px; }
+.lh-footer label { color: white; font: 16px/1.4 LeagueDM,sans-serif; width: 100%; }
+.lh-footer :is(input,textarea) { display: block; margin-top: 8px; border: 0; background: var(--deep); padding: 12px; color: white; width: 100%; height: 54px; }
+.lh-footer textarea { height: 173px; resize: vertical; }
+.lh-footer button { background: white; color: #051c19; padding: 24px; font: bold 18px/22px LeagueDM,sans-serif; }
+@media (max-width: 1100px) {
+  .lh-footer { grid-template-columns: auto 1fr 1fr; grid-template-rows: auto auto 1fr; gap: 24px; }
+  .lh-footer > strong { grid-column: 1/3; max-width: 360px; }
+  .lh-footer form { grid-column: 3; grid-row: 1/4; min-width: calc(50vw - 48px); }
+  .lh-footer nav, .lh-social { grid-row: 2; }
+}
+@media (max-width: 680px) {
+  .league-footer { --gutter: 20px; scroll-margin-top: 118px; }
+  .lh-footer { grid-template-columns: auto 1fr; grid-template-rows: auto; }
+  .lh-footer form { grid-column: 1/-1; grid-row: auto; }
+}
+@media (min-width: 1101px) {
+  .league-footer { min-height: calc(790px + 120 * var(--step)); }
+}
